@@ -1,12 +1,18 @@
 # Marula Skills
 
-Agent skills from [Marula Music](https://github.com/nate-raubenheimer), built while designing audio plugins with AI coding agents. Each skill is a standard [Agent Skills](https://agentskills.io) folder (`SKILL.md` plus scripts), so it works in Claude Code, OpenAI Codex, Cursor, Gemini CLI, Antigravity, VS Code (Copilot) and other agents that support skills, with whichever model they run.
+Agent skills and plugins from [Marula Music](https://github.com/nate-raubenheimer), built while designing audio plugins with AI coding agents. Each skill is a standard [Agent Skills](https://agentskills.io) folder (`SKILL.md` plus scripts), so it works in Claude Code, OpenAI Codex, Cursor, Gemini CLI, Antigravity, VS Code (Copilot) and other agents that support skills, with whichever model they run.
 
 | Skill | What it does |
 |---|---|
 | [grill-with-blueprints](skills/grill-with-blueprints/) | A relentless design interview held on a shared Excalidraw canvas. The agent draws the blueprint, pins each round of questions to the part it's about, and reads your answers, comments and sketches back from the drawing. [Docs →](skills/grill-with-blueprints/README.md) |
 
 More skills will follow.
+
+### Plugins
+
+| Plugin | What it does |
+|---|---|
+| [gummy-berry-juce](plugins/gummy-berry-juce/) | Agent framework for building JUCE audio plugins with CMake: contract-first pipeline, RT-safety hooks and gates, specialist agents, coding standards and a project template. Claude Code plugin. [Docs →](plugins/gummy-berry-juce/README.md) |
 
 ![grill-with-blueprints demo](skills/grill-with-blueprints/examples/saturator-demo.png)
 
@@ -23,6 +29,7 @@ npx skills add nate-raubenheimer/marula-skills
 ```
 /plugin marketplace add nate-raubenheimer/marula-skills
 /plugin install marula-skills@marula-skills
+/plugin install gummy-berry-juce@marula-skills   # JUCE plugin framework
 ```
 
 **Manual:** copy a folder from `skills/` into your agent's skills directory. The [skill docs](skills/grill-with-blueprints/README.md#install) list the path for each agent.
@@ -43,6 +50,7 @@ skills/<skill>/
   references/       detail the agent reads on demand
   agents/           per-agent metadata (e.g. Codex display name)
   examples/
+plugins/<plugin>/   full Claude Code plugins (agents, commands, hooks, skills)
 .claude-plugin/     Claude Code plugin + marketplace manifests
 ```
 
