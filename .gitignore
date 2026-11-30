@@ -2,3 +2,4 @@
 __pycache__/
 .blueprint/
 *.render.html
+docs/blueprints/
