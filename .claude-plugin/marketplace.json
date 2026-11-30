@@ -4,14 +4,38 @@
     "name": "Marula Music",
     "url": "https://github.com/nate-raubenheimer"
   },
-  "description": "Agent skills from Marula Music for designing audio software and other things that are easier to argue about as a picture.",
+  "description": "Agent skills and plugins from Marula Music for designing and building audio software.",
   "plugins": [
     {
       "name": "marula-skills",
       "source": "./",
-      "description": "Marula Music's agent skills, starting with grill-with-blueprints: grill a design on a shared Excalidraw canvas.",
+      "description": "Marula Music's agent skills: grill-with-blueprints (grill a design on a shared Excalidraw canvas) and content-quality-scorer (score web content for Google quality and rewrite it).",
       "category": "productivity",
-      "keywords": ["skills", "grilling", "excalidraw", "design", "audio", "dsp"]
+      "keywords": [
+        "skills",
+        "grilling",
+        "excalidraw",
+        "design",
+        "audio",
+        "dsp",
+        "seo",
+        "content"
+      ]
+    },
+    {
+      "name": "gummy-berry-juce",
+      "source": "./plugins/gummy-berry-juce",
+      "description": "Agent framework for JUCE audio plugin development: contract-first pipeline, RT-safety enforcement, cost-tiered agents.",
+      "category": "development",
+      "keywords": [
+        "juce",
+        "audio",
+        "plugin",
+        "dsp",
+        "cmake",
+        "vst3",
+        "realtime"
+      ]
     }
   ]
 }
