@@ -15,11 +15,11 @@ When the agent builds, runs the gate or debugs a build or validation failure.
 
 ## Requirements
 
-`brew install cmake clang-format llvm && brew install --cask pluginval`. The gate fails loudly if a tool is missing rather than skipping it.
+`brew install cmake ninja node clang-format llvm && brew install --cask pluginval` (clang-tidy comes with `llvm`). The gate fails loudly if a tool is missing rather than skipping it.
 
 ## Relies on
 
-- [standards/20-cmake-structure.md](../../standards/20-cmake-structure.md), [30-testing.md](../../standards/30-testing.md) and [50-ci-release.md](../../standards/50-ci-release.md)
+- [standards/testing.md](../../standards/testing.md) and [project.md](../../standards/project.md)
 - The `/gate` command and `scripts/gate.sh` from the [project template](../../template/)
 - The bug-investigator agent
 

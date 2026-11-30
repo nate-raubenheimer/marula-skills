@@ -4,4 +4,3 @@ compile_commands.json
 *.user
 .vs/
 .cache/
-ui/js/juce/

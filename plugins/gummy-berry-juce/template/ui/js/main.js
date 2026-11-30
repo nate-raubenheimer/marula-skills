@@ -1,6 +1,6 @@
 // GummyPlugin template UI logic. Each control binds to its APVTS parameter via
 // the JUCE frontend library (relay id === parameter id from docs/contracts/parameters.md).
-import * as Juce from "./juce/index.js";
+import * as Juce from "@juce-framework/webview";
 
 function bindSlider(paramId, inputEl, readoutEl, formatValue) {
   const state = Juce.getSliderState(paramId);

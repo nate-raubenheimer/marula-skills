@@ -1,22 +1,22 @@
 # gummy-berry-juce
 
-An agent framework for building JUCE audio plugins and instruments with CMake, packaged as a Claude Code plugin. It systematizes AI-assisted plugin development: enforced modern-C++/real-time standards, a contract-first build pipeline, hard quality gates, and cost-tiered specialist agents.
+An agent framework for building JUCE audio plugins and instruments with CMake, packaged as a Claude Code plugin: real-time safety rules enforced by hooks, a contract-first build pipeline, a hard quality gate, and a JUCE 9 project template with a WebView UI.
 
-## Design in one paragraph
+## How it works
 
-One writer, many specialists, hard gates. The main session plans and writes all production code, loading **skills** (DSP design, WebView UI, RT-safety, planning, build/validate) for domain expertise. **Read-only subagents** handle what genuinely benefits from context isolation: research, fresh-eyes code review, and bug root-cause analysis; a cheap **mechanic** agent takes serial mechanical batches. Quality is enforced in tiers: instant hooks (clang-format, RT-safety scan on every edit), a blocking gate (`build -Werror` → clang-tidy → Catch2 → pluginval 10), and advisory taste in skills. New plugins and major features go through an immutable **contract pipeline** (brief → parameter spec → architecture → UI spec → plan) so every stage and reviewer works from the same specs, never a paraphrase.
+One writer, skills for expertise, hard gates. The main session plans and writes all production code, loading **skills** (RT-safety, DSP design, WebView UI, planning, build) for domain knowledge. Two read-only **agents** handle what benefits from a fresh context: code review and bug root-cause analysis. Quality is enforced in tiers: edit hooks (auto-format and an RT-safety scan on every edit), a blocking gate (`-Werror` build → clang-tidy → Catch2 → pluginval 10), and taste in the skills. New plugins and major features go through immutable **contracts** (brief → parameters → architecture → UI → plan), so every stage and reviewer works from the same spec. The reasoning is in [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `standards/` | The enforced reference: RT rules, CMake structure, testing, style, CI |
-| `skills/` | Domain expertise loaded on demand, one folder per skill, each with a README: [plugin-planning](skills/plugin-planning/), [rt-safety](skills/rt-safety/), [dsp-design](skills/dsp-design/), [juce-ui](skills/juce-ui/), [build-and-validate](skills/build-and-validate/), [consult](skills/consult/) |
-| `agents/` | researcher · code-reviewer · bug-investigator · mechanic (read-only/serial, model-tiered) |
-| `commands/` | `/new-plugin` `/feature` (full lane) · `/fix` (light lane) · `/gate` |
-| `hooks/` | Harness-normalized edit hooks: format-on-edit, rt-safety-check |
-| `template/` | Canonical plugin skeleton: JUCE 8 + CMake + WebView UI + Catch2 + gate + CI |
-| `docs/` | DESIGN.md (architecture & rationale) · critical-patterns.md (living mistake DB) |
+| `standards/` | The rules: [realtime.md](standards/realtime.md) (thread model, banned operations, approved patterns), [testing.md](standards/testing.md), [project.md](standards/project.md) (stack, formats, parameters, release) |
+| `skills/` | Loaded on demand, each with a README: [plugin-planning](skills/plugin-planning/), [rt-safety](skills/rt-safety/), [dsp-design](skills/dsp-design/), [juce-ui](skills/juce-ui/), [build-and-validate](skills/build-and-validate/) |
+| `agents/` | `code-reviewer` and `bug-investigator`; both read-only and run on the session's model |
+| `commands/` | `/new-plugin` and `/feature` (full lane), `/fix` (light lane), `/gate` |
+| `hooks/` | Format-on-edit and an RT-safety scan; both accept Claude Code and VS Code hook input |
+| `template/` | Plugin skeleton: JUCE 9.0.6 + CMake + WebView UI (`@juce-framework/webview`) + Catch2 + gate + CI |
+| `docs/` | [DESIGN.md](docs/DESIGN.md) (rationale) and [critical-patterns.md](docs/critical-patterns.md) (a living database of mistakes) |
 
 ## Install
 
@@ -25,10 +25,14 @@ claude plugin marketplace add nate-raubenheimer/marula-skills   # or a local clo
 claude plugin install gummy-berry-juce@marula-skills
 ```
 
-When scaffolding your own plugins from `template/`, substitute the company/bundle placeholders (`COMPANY_NAME`, `BUNDLE_ID`, `PLUGIN_MANUFACTURER_CODE`) along with the plugin name — see the header comment in `template/CMakeLists.txt`.
+When scaffolding a plugin from `template/`, replace the company and bundle placeholders (`COMPANY_NAME`, `BUNDLE_ID`, `PLUGIN_MANUFACTURER_CODE`) along with the plugin name; see the header comment in `template/CMakeLists.txt`.
 
-Local tooling the gate expects: `brew install cmake clang-format llvm && brew install --cask pluginval`.
+Tools the template and gate expect: `brew install cmake ninja node clang-format llvm && brew install --cask pluginval` (clang-tidy comes with `llvm`).
+
+## Updating JUCE
+
+Change `GIT_TAG` in `template/CMakeLists.txt`, set `@juce-framework/webview` in `template/ui/package.json` to the version in JUCE's `modules/juce_gui_extra/native/typescript/webview-interop/package.json`, read JUCE's `BREAKING_CHANGES.md` for the versions in between, and run the gate on a fresh scaffold.
 
 ## Harness portability
 
-Knowledge is plain markdown; enforcement that matters is harness-neutral (git pre-commit, `gate.sh`, CI). VS Code / Copilot reads `.claude/skills`, `.claude/agents`, `CLAUDE.md`, and Claude-format hooks natively, so scaffolded projects work in both harnesses. See `docs/DESIGN.md`.
+The knowledge is plain markdown, and the enforcement that matters (git pre-commit, `gate.sh`, CI) works whichever editor or agent wrote the code. Scaffolded projects keep their instructions in `AGENTS.md`, which `CLAUDE.md` imports. See [docs/DESIGN.md](docs/DESIGN.md).

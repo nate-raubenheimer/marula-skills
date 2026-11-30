@@ -7,6 +7,9 @@ cmake_minimum_required(VERSION 3.25)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/VERSION" GB_VERSION)
 string(STRIP "${GB_VERSION}" GB_VERSION)
 
+# JUCE 9 targets macOS 12+; WKWebView-based UIs need it anyway.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "12.0" CACHE STRING "Minimum macOS version")
+
 project(GummyPlugin VERSION ${GB_VERSION} LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -29,28 +32,15 @@ if(GB_JUCE_PATH)
 else()
     FetchContent_Declare(JUCE
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-        GIT_TAG 8.0.4)
+        GIT_TAG 9.0.6)
     FetchContent_MakeAvailable(JUCE)
 endif()
 
-# JUCE's frontend JS library is embedded with the UI; keep it in sync with the
-# JUCE checkout at configure time.
-if(GB_JUCE_PATH)
-    set(GB_JUCE_JS_DIR "${GB_JUCE_PATH}/modules/juce_gui_extra/native/javascript")
-else()
-    set(GB_JUCE_JS_DIR "${juce_SOURCE_DIR}/modules/juce_gui_extra/native/javascript")
-endif()
-file(COPY "${GB_JUCE_JS_DIR}/index.js" "${GB_JUCE_JS_DIR}/check_native_interop.js"
-     DESTINATION "${CMAKE_CURRENT_SOURCE_DIR}/ui/js/juce")
-
-# 8.2 (AUD-88): the WebView UI (ui/js/main.js + ui/css/main.css, which imports
-# the JUCE frontend library copied above as a relative ES module) is bundled
-# by esbuild (ui/build.mjs) into ui/dist/main.{js,css}. juce_add_binary_data
-# (below) embeds file contents at CONFIGURE time, so the bundle must exist on
-# disk before that call runs -- hence the synchronous npm install/build here.
-# A custom command further below additionally reruns the bundler at BUILD
-# time whenever ui/js or ui/css change, so `cmake --build` alone (no
-# reconfigure) picks up UI edits.
+# The WebView UI (ui/js/main.js + ui/css/main.css) is bundled by esbuild
+# (ui/build.mjs) into ui/dist/. juce_add_binary_data embeds file contents at
+# CONFIGURE time, so the bundle must exist before that call runs -- hence the
+# synchronous npm install/build here. A custom command below reruns the
+# bundler at BUILD time when ui/js or ui/css change.
 find_program(NPM_EXECUTABLE npm)
 if(NOT NPM_EXECUTABLE)
     message(FATAL_ERROR
@@ -111,12 +101,9 @@ target_include_directories(GummyPlugin PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/src"
 target_compile_definitions(GummyPlugin PUBLIC ${GB_COMPILE_DEFS})
 target_compile_options(GummyPlugin PRIVATE ${GB_WERROR})
 
-# Rebuild the UI bundle at BUILD time (not just configure time) whenever its
-# inputs change, so `cmake --build` alone picks up UI edits without a
-# reconfigure. juce_add_binary_data's own custom command (JUCE's
-# JUCEUtils.cmake) already DEPENDS on ui/dist/main.{js,css} and reruns
-# juceaide whenever their mtimes change -- this command is what keeps those
-# mtimes honest.
+# Rebuild the UI bundle at build time when its sources change, so
+# `cmake --build` alone picks up UI edits (juce_add_binary_data reruns when
+# ui/dist/main.{js,css} change).
 file(GLOB_RECURSE GB_UI_SOURCE_FILES CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/js/*.js
     ${CMAKE_CURRENT_SOURCE_DIR}/ui/css/*.css)
@@ -159,9 +146,10 @@ target_link_libraries(GummyPlugin
         juce::juce_recommended_warning_flags)
 
 if(GB_ENABLE_CLAP)
+    # Upstream has no recent release tags; pin a known-good main commit.
     FetchContent_Declare(clap-juce-extensions
         GIT_REPOSITORY https://github.com/free-audio/clap-juce-extensions.git
-        GIT_TAG main)
+        GIT_TAG 3837f4a6ed2ab0ba46aba69ae5b7041c7c64ce74)
     FetchContent_MakeAvailable(clap-juce-extensions)
     clap_juce_extensions_plugin(TARGET GummyPlugin
         CLAP_ID "com.marulamusic.gummyplugin"
@@ -171,7 +159,7 @@ endif()
 # ------------------------------------------------------------------ tests ----
 FetchContent_Declare(Catch2
     GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-    GIT_TAG v3.5.2)
+    GIT_TAG v3.16.1)
 FetchContent_MakeAvailable(Catch2)
 
 # Console app so plugin sources compile with JUCE module defines; PluginEditor

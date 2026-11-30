@@ -1,39 +1,44 @@
 ---
 name: juce-ui
-description: WebView-first UI development for JUCE 8 plugins — WebBrowserComponent hosting, JS-C++ parameter bridge, resource embedding, meter polling, and shared component-library conventions. Load when building or modifying any plugin UI.
+description: WebView-first UI development for JUCE 9 plugins — WebBrowserComponent hosting, the @juce-framework/webview parameter bridge, resource embedding, meter polling, and component-library conventions. Load when building or modifying any plugin UI.
 ---
 
-# JUCE UI — WebView-First
+# JUCE UI — WebView first
 
-Doctrine: UIs are **HTML/CSS/JS hosted in `juce::WebBrowserComponent`** (JUCE 8). Native Components are the exception (heavy GL visualizers, minimal-footprint plugins) and need explicit justification.
+UIs are HTML/CSS/JS hosted in `juce::WebBrowserComponent`. Native Components are the exception (heavy OpenGL visualisers, minimal-footprint plugins) and need a stated reason.
 
-## Structure
+## How the template wires it
 
 ```text
 ui/
-├── index.html        # single page
-├── css/              # styles — marula design language
-└── js/               # bridge + controls; no build step unless the project opts in
+├── index.html          single page
+├── css/main.css        styles
+├── js/main.js          controls and bindings
+├── build.mjs           esbuild → dist/main.{js,css}
+└── package.json        @juce-framework/webview + esbuild
 ```
 
-Editor hosts the WebView with `WebBrowserComponent::Options` → `.withNativeIntegrationEnabled(true)` → resource provider serving from BinaryData (release) or disk (dev hot-reload flag `GB_UI_DIR`).
+- The editor builds `WebBrowserComponent::Options` with native integration on, a resource provider and the relays. The provider serves the embedded `BinaryData` (release) or files from disk when `GB_UI_DIR` is set (dev hot reload; run `npm run watch` in `ui/`).
+- CMake runs the esbuild bundle at configure time and again at build time when UI sources change. The bundle is embedded with `juce_add_binary_data`.
+- JS talks to C++ through **`@juce-framework/webview`** (JUCE 9's npm package; it replaced copying `index.js` out of the JUCE tree). Its version must match the JUCE backend, so it's pinned exactly; bump it together with JUCE.
 
-## Parameter bridge — the rules
+## Parameter bridge rules
 
-- **Every control binds to a parameter id from `docs/contracts/parameters.md`** via JUCE's relay classes: `WebSliderRelay`/`WebToggleButtonRelay`/`WebComboBoxRelay` + matching `WebSliderParameterAttachment` etc. on the C++ side, and the JUCE frontend JS (`juce_gui_extra` ships `index.js` helpers) on the web side.
-- Bijection check before finishing: no orphan UI controls, no unbound parameters (unless the contract marks them internal).
-- Never invent ad-hoc `evaluateJavascript` parameter plumbing when a relay exists. Custom events (preset lists, file drops) use `emitEventIfBrowserIsVisible` / native functions — documented per event.
+- Every control binds to a parameter ID from `docs/contracts/parameters.md` through JUCE's relays: `WebSliderRelay`/`WebToggleButtonRelay`/`WebComboBoxRelay` with the matching `Web…ParameterAttachment` in C++, and `getSliderState`/`getToggleState`/`getComboBoxState` in JS.
+- Before finishing, check the mapping both ways: no orphan controls, no unbound parameters (unless the contract marks them internal).
+- Don't build ad-hoc `evaluateJavascript` plumbing where a relay exists. Custom traffic (preset lists, file drops) uses events (`emitEventIfBrowserIsVisible`) or native functions (`getNativeFunction`), each documented.
+- In the editor, declare relays and attachments **before** the `WebBrowserComponent` member; its constructor reads them.
 
-## Data to the UI (meters, analyzers)
+## Data to the UI (meters, analysers)
 
-Audio thread → atomic/FIFO → **message-thread `juce::Timer`** (30–60 Hz) → single batched event to the WebView. Never per-sample events, never audio-thread emission ([rt-safety](../rt-safety/SKILL.md)).
+Audio thread → atomic or FIFO → message-thread `juce::Timer` (30–60 Hz) → one batched event to the WebView. Never per-sample events, never emitted from the audio thread.
 
-## Component-library conventions
+## Conventions
 
-- If a shared UI component library exists (its location is named in the project's AGENTS.md/CLAUDE.md), reuse its controls/CSS before writing new ones; new generally-useful controls go back into it.
-- Design source of truth: the project's design files / `docs/contracts/ui.md`. Match it; don't freelance aesthetics.
-- Test in the Standalone build first (fastest loop), then verify in a real host — WebView sizing/focus behaves differently hosted.
+- If the project names a shared UI component library (in AGENTS.md), reuse its controls and CSS first, and contribute generally useful controls back.
+- The design source of truth is the project's design files or `docs/contracts/ui.md`. Match it rather than freelancing.
+- Test in Standalone first, then in a real host: WebView sizing and keyboard focus behave differently when hosted.
 
-## Native path (secondary)
+## Native path
 
-When justified: Component + LookAndFeel, parameter binding via `SliderAttachment` etc., `JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR` on every component, no work in `paint()` beyond drawing.
+When justified: Component + LookAndFeel, `SliderAttachment` and friends for parameters, and no work in `paint()` beyond drawing.

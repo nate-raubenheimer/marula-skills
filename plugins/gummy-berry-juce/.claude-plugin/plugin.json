@@ -1,7 +1,7 @@
 {
   "name": "gummy-berry-juce",
-  "version": "0.1.0",
-  "description": "Agent framework for building JUCE audio plugins and instruments with CMake: enforced modern-C++ standards, contract-first pipeline, RT-safety gates, and cost-tiered specialist agents.",
+  "version": "0.2.0",
+  "description": "Agent framework for building JUCE 9 audio plugins and instruments with CMake: hook-enforced real-time safety, a contract-first pipeline, a hard quality gate, and a WebView project template.",
   "author": {
     "name": "Marula Music",
     "url": "https://github.com/nate-raubenheimer"

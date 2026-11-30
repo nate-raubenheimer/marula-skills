@@ -13,7 +13,7 @@ More skills will follow.
 
 | Plugin | What it does |
 |---|---|
-| [gummy-berry-juce](plugins/gummy-berry-juce/) | Agent framework for building JUCE audio plugins with CMake: contract-first pipeline, RT-safety hooks and gates, specialist agents, coding standards and a project template. Claude Code plugin. [Docs →](plugins/gummy-berry-juce/README.md) |
+| [gummy-berry-juce](plugins/gummy-berry-juce/) | Agent framework for building JUCE 9 audio plugins with CMake: contract-first pipeline, RT-safety hooks and gate, review and debugging agents, and a WebView project template. Claude Code plugin. [Docs →](plugins/gummy-berry-juce/README.md) |
 
 ![grill-with-blueprints demo](skills/grill-with-blueprints/examples/saturator-demo.png)
 

@@ -1,5 +1,5 @@
 // Seed test suite: the spec-test matrix every gummy-berry plugin starts from.
-// Extend per standards/30-testing.md — every DSP unit ships with its own tests.
+// Extend per the framework's standards/testing.md — every DSP unit ships with its own tests.
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>

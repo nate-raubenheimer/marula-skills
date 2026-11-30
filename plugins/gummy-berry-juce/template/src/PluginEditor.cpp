@@ -11,11 +11,7 @@ namespace
     const char* const* comboParamIds = nullptr;  // none yet
     constexpr size_t numToggles = 0, numCombos = 0;
 
-    // 8.2 (AUD-88): ui/js/main.js (which imports the JUCE frontend relay
-    // library, ui/js/juce/index.js, as a relative ES import) and ui/css/main.css
-    // are now bundled by esbuild into ui/dist/main.{js,css} at CMake configure
-    // time (CMakeLists.txt) -- this list mirrors CMakeLists.txt's
-    // juce_add_binary_data SOURCES exactly.
+    // Mirrors juce_add_binary_data's SOURCES in CMakeLists.txt.
     struct Asset
     {
         const char* path;

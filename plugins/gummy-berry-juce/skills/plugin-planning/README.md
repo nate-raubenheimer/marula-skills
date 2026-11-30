@@ -22,9 +22,9 @@ Before any code in the full lane: the `/new-plugin` and `/feature` commands.
 
 ## Relies on
 
-- [standards/10-realtime-rules.md](../../standards/10-realtime-rules.md)
+- [standards/realtime.md](../../standards/realtime.md) and [project.md](../../standards/project.md)
 - The `/new-plugin`, `/feature` and `/gate` commands
-- The code-reviewer, mechanic and researcher agents
+- The code-reviewer agent
 
 ## Part of gummy-berry-juce
 
