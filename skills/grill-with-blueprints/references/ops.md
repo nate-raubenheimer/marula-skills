@@ -48,8 +48,11 @@
 // Resolve or park it later. The marker disappears and the card turns green or grey and drops down the list.
 {"op":"question","n":3,"status":"resolved","title":"Where does tone sit?","decision":"Before drive (Pultec-into-tape feel)."}
 
-// Update fields of any element: x/y (frame-relative), w, h, text, color, dashed, name (frames).
+// Update fields of any element: x/y (frame-relative), w, h, text, color, light, dashed, size, font,
+// name (frames only), label (arrows only; "" removes it). Any other field is refused, not ignored:
+// to change something else (an arrow's ends or via points), re-send the element's own op with the same key.
 {"op":"update","key":"f1.tone","x":480}
+{"op":"update","key":"f1.dry","label":"dry path, latency-compensated"}
 {"op":"update","id":"<user element id>","color":"green"}
 
 // Delete by key or raw id. Absorbed user comments are deleted by id (diff prints it).

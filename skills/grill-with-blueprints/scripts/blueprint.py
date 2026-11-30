@@ -722,20 +722,31 @@ def op_arrow(sc, op, uv):
             bes.append({"type": "arrow", "id": el["id"]})
             end["boundElements"] = bes
     place_line(el, route(a, b, via))
-    label = op.get("label")
-    lab = sc.by_key(key + ".label")
-    if label:
-        fresh = make_text_el(label, 0, 0, int(op.get("size", 14)), FONTS["sans"], op.get("color", "ink"), key + ".label", "center")
-        if lab is None:
-            lab = sc.add(fresh, frame)
-        else:
-            sc.mark(lab)
-            for k in ("text", "originalText", "width", "height", "strokeColor"):
-                lab[k] = fresh[k]
-        position_arrow_label(sc, el, lab)
-    elif lab is not None and "label" in op:
-        sc.delete(lab)
+    if "label" in op:
+        set_arrow_label(sc, el, op["label"], int(op.get("size", 14)), op.get("color", "ink"))
     return el
+
+
+def set_arrow_label(sc, arr, label, size=14, color="ink"):
+    """Create, change or (with an empty label) remove the text riding on a keyed arrow."""
+    key = key_of(arr)
+    if not key:
+        die("label: arrow %s has no key; only arrows drawn with the arrow op can carry a label" % arr["id"])
+    lab = sc.by_key(key + ".label")
+    if not label:
+        if lab is not None:
+            sc.delete(lab)
+        return None
+    fresh = make_text_el(label, 0, 0, size, FONTS["sans"], color, key + ".label", "center")
+    if lab is None:
+        frame = sc.by_id(arr.get("frameId")) if arr.get("frameId") else None
+        lab = sc.add(fresh, frame)
+    else:
+        sc.mark(lab)
+        for k in ("text", "originalText", "width", "height", "strokeColor"):
+            lab[k] = fresh[k]
+    position_arrow_label(sc, arr, lab)
+    return lab
 
 
 def op_line(sc, op, uv):
@@ -915,10 +926,20 @@ def layout_questions(sc):
         f["height"] = new_h
 
 
+UPDATE_FIELDS = {"op", "key", "id", "x", "y", "w", "h", "color", "light", "dashed", "name", "text", "label", "size", "font"}
+
+
 def op_update(sc, op, uv):
+    unknown = sorted(set(op) - UPDATE_FIELDS)
+    if unknown:
+        die("update: unknown field(s) %s (update takes %s). To change anything else, re-send the element's own op with the same key." % (", ".join(unknown), ", ".join(sorted(UPDATE_FIELDS - {"op"}))))
     el = sc.by_key(op["key"]) if op.get("key") else sc.by_id(op.get("id"))
     if el is None:
         die("update: %r not found" % (op.get("key") or op.get("id")))
+    if "name" in op and el["type"] != "frame":
+        die("update: 'name' only applies to frames; use 'text' for %r" % (op.get("key") or op.get("id")))
+    if "label" in op and el["type"] != "arrow":
+        die("update: 'label' only applies to arrows; use 'text' for %r" % (op.get("key") or op.get("id")))
     sc.mark(el)
     frame = sc.by_id(el.get("frameId")) if el.get("frameId") else None
     if "x" in op or "y" in op:
@@ -937,7 +958,9 @@ def op_update(sc, op, uv):
         el["strokeStyle"] = "dashed" if op["dashed"] else "solid"
     if "name" in op and el["type"] == "frame":
         el["name"] = op["name"]
-    if "text" in op:
+    if el["type"] == "arrow" and ("label" in op or "text" in op):
+        set_arrow_label(sc, el, op.get("label", op.get("text")), int(op.get("size", 14)), op.get("color", "ink"))
+    elif "text" in op:
         if el["type"] == "text":
             fresh = make_text_el(op["text"], el["x"], el["y"], el["fontSize"], el["fontFamily"], None, None, el.get("textAlign", "left"), op.get("w"))
             for k in ("text", "originalText", "width", "height"):
