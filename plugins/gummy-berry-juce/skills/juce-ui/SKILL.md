@@ -24,7 +24,7 @@ ui/
 
 ## Parameter bridge rules
 
-- Every control binds to a parameter ID from `docs/contracts/parameters.md` through JUCE's relays: `WebSliderRelay`/`WebToggleButtonRelay`/`WebComboBoxRelay` with the matching `Web…ParameterAttachment` in C++, and `getSliderState`/`getToggleState`/`getComboBoxState` in JS.
+- Every control binds to the parameter ID whose `control` column names it in `docs/contracts/parameters.md` through JUCE's relays: `WebSliderRelay`/`WebToggleButtonRelay`/`WebComboBoxRelay` with the matching `Web…ParameterAttachment` in C++, and `getSliderState`/`getToggleState`/`getComboBoxState` in JS.
 - Before finishing, check the mapping both ways: no orphan controls, no unbound parameters (unless the contract marks them internal).
 - Don't build ad-hoc `evaluateJavascript` plumbing where a relay exists. Custom traffic (preset lists, file drops) uses events (`emitEventIfBrowserIsVisible`) or native functions (`getNativeFunction`), each documented.
 - In the editor, declare relays and attachments **before** the `WebBrowserComponent` member; its constructor reads them.
@@ -36,7 +36,7 @@ Audio thread → atomic or FIFO → message-thread `juce::Timer` (30–60 Hz) �
 ## Conventions
 
 - If the project names a shared UI component library (in AGENTS.md), reuse its controls and CSS first, and contribute generally useful controls back.
-- The design source of truth is the project's design files or `docs/contracts/ui.md`. Match it rather than freelancing.
+- The design source of truth is the UI section of `docs/contracts/architecture.md` and the wireframe it links (blueprint or mockups). Match it rather than freelancing.
 - Test in Standalone first, then in a real host: WebView sizing and keyboard focus behave differently when hosted.
 
 ## Native path

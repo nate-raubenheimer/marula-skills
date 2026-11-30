@@ -13,7 +13,7 @@ Gather first: the diff under review; the contracts in `docs/contracts/` if prese
 
 1. **RT-safety.** Walk the audio-thread call graph through the diff: hidden allocation, locks, I/O, messaging. Grep and clang-tidy can't see this, so it's your main job.
 2. **Threading.** Every cross-thread channel uses an approved pattern with justified memory ordering; nothing is destroyed on the audio thread; APVTS listener callbacks are treated as any-thread.
-3. **Contract compliance.** Parameter IDs, ranges, defaults and smoothing match `parameters.md` exactly; every control maps to a parameter and back; the structure matches `architecture.md`. Flag drift even when the code is "better": contract changes must be explicit.
+3. **Contract compliance.** Parameter IDs, ranges, defaults and smoothing match `parameters.md` exactly; every parameter's `control` exists in the UI and every UI control maps to a parameter; the structure matches `architecture.md`. Flag drift even when the code is "better": contract changes must be explicit.
 4. **Correctness.** State save/load symmetry, `ParameterID` versioning on layout changes, complete resets in `prepareToPlay`, block-size and channel assumptions, latency reporting.
 5. **Tests.** New DSP has its spec tests (`standards/testing.md`); bug fixes carry regression tests.
 6. **Style**, only where tooling can't catch it.

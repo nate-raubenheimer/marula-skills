@@ -5,7 +5,7 @@ Built with the **gummy-berry-juce** framework. These instructions apply to every
 ## Non-negotiables
 
 1. **Real-time safety**: no allocation, locks, I/O or logging anywhere in the audio-thread call graph (`processBlock` and everything it reaches). Rules and approved patterns: the framework's `standards/realtime.md`. `scripts/rt-check.py` and code review enforce them.
-2. **Contracts are law**: `docs/contracts/` (brief, parameters, architecture, ui, plan) is the source of truth. Parameter IDs, ranges, defaults and smoothing come from `parameters.md`; never invent or change them ad hoc. Changing a contract is an explicit, user-approved re-planning step.
+2. **Contracts are law**: `docs/contracts/` (parameters, architecture, plan) is the source of truth; `docs/blueprints/` holds the design drawing they were written from. Parameter IDs, ranges, defaults and smoothing come from `parameters.md`; never invent or change them ad hoc. Changing a contract is an explicit, user-approved re-planning step.
 3. **The gate decides done**: `scripts/gate.sh` (Release build with warnings as errors → clang-tidy → tests → pluginval strictness 10) must pass before any task is complete. Never weaken it to get a pass.
 4. **Tests**: test-first for logic (parameters, state, MIDI). DSP may be prototyped freely but ships with spec and characterization tests (44.1/48/96 kHz × block sizes 1/16/333/4096; no NaN, inf or denormals).
 5. **One writer at a time**: never parallel edits to this codebase.

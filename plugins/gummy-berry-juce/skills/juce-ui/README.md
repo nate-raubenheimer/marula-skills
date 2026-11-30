@@ -18,7 +18,7 @@ When the agent builds or changes any plugin UI.
 ## Relies on
 
 - The `ui/` scaffold in the [project template](../../template/)
-- `docs/contracts/parameters.md` and `ui.md` from [plugin-planning](../plugin-planning/)
+- `docs/contracts/parameters.md` and the UI section of `architecture.md` from [plugin-planning](../plugin-planning/)
 - The [rt-safety](../rt-safety/) skill
 
 ## Part of gummy-berry-juce

@@ -15,7 +15,7 @@ Removed in the 2026-11 revision: a cheap-model "mechanic" for typing out fully s
 
 ## Contracts stop drift
 
-Summaries lose decisions. The full lane writes immutable contracts to `docs/contracts/` (brief, parameters, architecture, ui, plan), and every stage and reviewer reads the actual files. The parameter spec carries the most weight: the APVTS layout, UI bindings and preset schema all derive from it. There are two lanes because ceremony kills adoption: `/new-plugin` and `/feature` use contracts; `/fix` skips them but keeps root-cause discipline and the gate.
+Summaries lose decisions. The full lane grills the design on a shared Excalidraw blueprint (the bundled grill-with-blueprints skill), then writes three immutable contracts to `docs/contracts/` (parameters, architecture, plan), and every stage and reviewer reads the actual files. The parameter spec carries the most weight: the APVTS layout, UI bindings and preset schema all derive from it, and its `control` column ties each parameter to the UI. Until 2026-11 there were five contracts; the brief folded into architecture and the UI spec into parameters plus an architecture section, because five was too much ceremony for small plugins and the blueprint now carries the visual design. There are two lanes because ceremony kills adoption: `/new-plugin` and `/feature` use contracts; `/fix` skips them but keeps root-cause discipline and the gate.
 
 ## Enforcement tiers
 

@@ -1,5 +1,5 @@
 ---
-description: Full lane — scaffold a new JUCE plugin from the gummy-berry template and run the contract-first pipeline (brief → parameters → architecture → UI → staged build with gates)
+description: Full lane — grill the design on a blueprint, write the contracts (parameters, architecture, plan), scaffold from the gummy-berry template, then a staged build with gates
 argument-hint: <plugin name> [short description]
 ---
 
@@ -8,7 +8,7 @@ Build a new JUCE plugin: **$ARGUMENTS**
 Follow the full lane, strictly in order:
 
 ## 1. Plan (contracts first — no code)
-Load the **plugin-planning** skill and produce all five contracts in `docs/contracts/` (brief, parameters, architecture, ui, plan). Interview the user; incorporate any existing research documents they point at. Get explicit user approval of the contracts before proceeding.
+Load the **plugin-planning** skill: grill the design on a blueprint (`docs/blueprints/<plugin>.excalidraw`, via **grill-with-blueprints**), then write the three contracts in `docs/contracts/` (parameters, architecture, plan). Incorporate any existing research the user points at. Get explicit user approval of the contracts before proceeding.
 
 ## 2. Scaffold
 Copy the `template/` directory from the gummy-berry-juce plugin root into the target project directory, substituting the plugin name, bundle id, plugin code, and — if this isn't a Marula Music project — the company name and manufacturer code (see the header comment in the template's CMakeLists.txt). Verify the bare scaffold configures and builds (`cmake -B build -DGB_JUCE_PATH="$HOME/JUCE" && cmake --build build`; drop `GB_JUCE_PATH` to fetch the pinned JUCE release) before writing any feature code. A local checkout must be on the JUCE version the template pins.
