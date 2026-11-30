@@ -1,0 +1,17 @@
+{
+  "name": "marula-skills",
+  "owner": {
+    "name": "Marula Music",
+    "url": "https://github.com/nate-raubenheimer"
+  },
+  "description": "Agent skills from Marula Music for designing audio software and other things that are easier to argue about as a picture.",
+  "plugins": [
+    {
+      "name": "marula-skills",
+      "source": "./",
+      "description": "Marula Music's agent skills, starting with grill-with-blueprints: grill a design on a shared Excalidraw canvas.",
+      "category": "productivity",
+      "keywords": ["skills", "grilling", "excalidraw", "design", "audio", "dsp"]
+    }
+  ]
+}
