@@ -1,13 +1,25 @@
 {
   "name": "marula-skills",
   "version": "0.1.0",
-  "description": "Marula Music's agent skills. grill-with-blueprints: a relentless design interview held on a shared Excalidraw canvas.",
+  "description": "Marula Music's agent skills. grill-with-blueprints: a relentless design interview held on a shared Excalidraw canvas. content-quality-scorer: score web content against Google quality signals and rewrite it.",
   "author": {
     "name": "Marula Music",
     "url": "https://github.com/nate-raubenheimer"
   },
   "repository": "https://github.com/nate-raubenheimer/marula-skills",
   "license": "MIT",
-  "keywords": ["skills", "grilling", "excalidraw", "design", "audio", "dsp"],
-  "skills": ["./skills/grill-with-blueprints"]
+  "keywords": [
+    "skills",
+    "grilling",
+    "excalidraw",
+    "design",
+    "audio",
+    "dsp",
+    "seo",
+    "content"
+  ],
+  "skills": [
+    "./skills/grill-with-blueprints",
+    "./skills/content-quality-scorer"
+  ]
 }
