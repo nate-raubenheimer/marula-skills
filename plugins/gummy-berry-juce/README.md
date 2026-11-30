@@ -21,8 +21,8 @@ One writer, many specialists, hard gates. The main session plans and writes all 
 ## Install
 
 ```bash
-claude plugin marketplace add nate-raubenheimer/gummy-berry-juce   # or a local clone path
-claude plugin install gummy-berry-juce@gummy-berry
+claude plugin marketplace add nate-raubenheimer/marula-skills   # or a local clone path
+claude plugin install gummy-berry-juce@marula-skills
 ```
 
 When scaffolding your own plugins from `template/`, substitute the company/bundle placeholders (`COMPANY_NAME`, `BUNDLE_ID`, `PLUGIN_MANUFACTURER_CODE`) along with the plugin name — see the header comment in `template/CMakeLists.txt`.
