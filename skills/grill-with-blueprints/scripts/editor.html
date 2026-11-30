@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__ · blueprint</title>
+<link rel="stylesheet" href="https://unpkg.com/@excalidraw/excalidraw@0.18.0/dist/prod/index.css">
+<style>
+  html, body, #app { margin: 0; height: 100%; }
+  #bar { position: fixed; right: 12px; bottom: 12px; z-index: 10; font: 12px/1.4 system-ui, sans-serif;
+         background: rgba(255,255,255,.92); border: 1px solid #ddd; border-radius: 8px; padding: 6px 10px; color: #444; }
+  #bar.err { border-color: #e03131; color: #e03131; }
+</style>
+<script>window.EXCALIDRAW_ASSET_PATH = "https://unpkg.com/@excalidraw/excalidraw@0.18.0/dist/prod/";</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="bar">connecting…</div>
+<script type="module">
+// Live editor for one .excalidraw file on disk. Edits autosave to the file;
+// changes the agent writes to the file appear here within a second.
+// Both sides merge per element: the higher `version` wins.
+import React from "https://esm.sh/react@19.0.0";
+import { createRoot } from "https://esm.sh/react-dom@19.0.0/client";
+import * as Ex from "https://esm.sh/@excalidraw/excalidraw@0.18.0?deps=react@19.0.0,react-dom@19.0.0";
+
+const bar = document.getElementById("bar");
+const status = (msg, err) => { bar.textContent = msg; bar.className = err ? "err" : ""; };
+const sig = (els) => els.map((e) => e.id + ":" + e.version).sort().join("|");
+
+let api = null;
+let mtime = 0;
+let lastSig = "";
+let saveTimer = null;
+let saving = false;
+
+function merge(local, remote) {
+  const byId = new Map(local.map((e) => [e.id, e]));
+  const out = local.slice();
+  const index = new Map(out.map((e, i) => [e.id, i]));
+  for (const r of remote) {
+    const l = byId.get(r.id);
+    if (!l) { out.push(r); continue; }
+    if (r.version > l.version || (r.version === l.version && r.versionNonce < l.versionNonce)) out[index.get(r.id)] = r;
+  }
+  return out;
+}
+
+async function poll() {
+  try {
+    const res = await fetch("/scene?since=" + mtime, { cache: "no-store" });
+    if (res.status === 200) {
+      const data = await res.json();
+      mtime = data.mtime;
+      if (api) {
+        const merged = merge(api.getSceneElementsIncludingDeleted(), data.elements || []);
+        if (sig(merged) !== sig(api.getSceneElementsIncludingDeleted())) {
+          if (data.files) api.addFiles(Object.values(data.files));
+          api.updateScene({ elements: merged, captureUpdate: Ex.CaptureUpdateAction ? Ex.CaptureUpdateAction.NEVER : undefined });
+          status("updated from disk " + new Date().toLocaleTimeString());
+        }
+        lastSig = sig(api.getSceneElementsIncludingDeleted());
+      }
+    }
+    if (!saving && !saveTimer) status("live · autosave on · " + __FILE__);
+  } catch (e) {
+    status("server not reachable: is `blueprint.py serve` still running?", true);
+  }
+}
+
+async function save() {
+  saveTimer = null;
+  if (!api) return;
+  const elements = api.getSceneElementsIncludingDeleted();
+  const s = sig(elements);
+  if (s === lastSig) return;
+  saving = true;
+  try {
+    const res = await fetch("/save", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ elements, files: api.getFiles(), background: api.getAppState().viewBackgroundColor }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.status);
+    mtime = data.mtime;
+    lastSig = s;
+    status("saved " + new Date().toLocaleTimeString());
+  } catch (e) {
+    status("save failed: " + e.message, true);
+  } finally {
+    saving = false;
+  }
+}
+
+function onChange() {
+  if (!api) return;
+  if (sig(api.getSceneElementsIncludingDeleted()) === lastSig) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(save, 700);
+}
+
+const first = await (await fetch("/scene", { cache: "no-store" })).json();
+mtime = first.mtime;
+lastSig = sig(first.elements || []);
+
+function App() {
+  return React.createElement(Ex.Excalidraw, {
+    excalidrawAPI: (a) => { api = a; window.blueprintAPI = a; },
+    initialData: {
+      elements: first.elements || [],
+      files: first.files || {},
+      appState: { viewBackgroundColor: first.background || "#ffffff" },
+      scrollToContent: true,
+    },
+    onChange,
+    name: __FILE__,
+    UIOptions: { canvasActions: { loadScene: false, saveToActiveFile: false } },
+  });
+}
+createRoot(document.getElementById("app")).render(React.createElement(App));
+setInterval(poll, 1000);
+window.addEventListener("beforeunload", () => { if (saveTimer) save(); });
+</script>
+</body>
+</html>

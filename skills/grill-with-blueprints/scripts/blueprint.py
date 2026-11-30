@@ -10,6 +10,8 @@ safe and cheap:
   ack     FILE                            mark the current disk state as seen
   apply   FILE OPS.json|-                 apply a JSON list of ops (upsert by stable key)
   render  FILE OUT.png [--frame K] [--max-width PX]   preview image for the agent to look at
+  editors [FILE]                          which live editor to use here, best first
+  serve   FILE [--port N] [--no-open]     live browser editor that autosaves to FILE
 
 Agent-made elements carry customData.gwb.key, a stable key such as "f2.detector".
 Everything without a key was made by the user. The last state the agent wrote or
@@ -620,7 +622,23 @@ def place_line(el, pts):
     el["height"] = max(ys) - min(ys)
 
 
+def sync_label(sc, box):
+    """Keep a container's bound text centred on it after the container moves or resizes."""
+    for b in box.get("boundElements") or []:
+        if b.get("type") != "text":
+            continue
+        lab = sc.by_id(b["id"])
+        if lab is None or lab.get("isDeleted"):
+            continue
+        nx = box["x"] + box["width"] / 2 - lab["width"] / 2
+        ny = box["y"] + box["height"] / 2 - lab["height"] / 2
+        if abs(lab["x"] - nx) > 0.5 or abs(lab["y"] - ny) > 0.5 or lab.get("frameId") != box.get("frameId"):
+            sc.mark(lab)
+            lab["x"], lab["y"], lab["frameId"] = nx, ny, box.get("frameId")
+
+
 def reroute_arrows(sc, box):
+    sync_label(sc, box)
     for b in box.get("boundElements") or []:
         if b.get("type") != "arrow":
             continue
@@ -1293,12 +1311,7 @@ def svg_for(scene, frame_ref=None, pad=40):
             anchor = {"left": "start", "center": "middle", "right": "end"}.get(align, "start")
             tx = x if align == "left" else (x + w / 2 if align == "center" else x + w)
             if e.get("containerId"):
-                parent = sc.by_id(e["containerId"])
-                if parent is not None:
-                    tx = parent["x"] + parent["width"] / 2
-                    total = len(lines) * lh
-                    y = parent["y"] + parent["height"] / 2 - total / 2
-                    anchor = "middle"
+                tx, anchor = x + w / 2, "middle"  # where Excalidraw will actually draw it
             ff = FONT_CSS.get(e.get("fontFamily", 6), FONT_CSS[6])
             spans = "".join('<tspan x="%f" y="%f">%s</tspan>' % (tx, y + (i + 0.8) * lh, esc(l) or " ") for i, l in enumerate(lines))
             out.append('<text font-family="%s" font-size="%s" fill="%s" text-anchor="%s" opacity="%.2f" xml:space="preserve">%s</text>' % (ff, size, stroke, anchor, op, spans))
@@ -1365,7 +1378,174 @@ def cmd_render(args):
             shutil.move(got, out)
             print("wrote %s via Quick Look" % out)
             return
-    print("no PNG converter found (install rsvg-convert or Chrome); wrote %s instead" % svg_path)
+    if chrome:
+        print("PNG conversion failed: %s is installed but could not start. A sandboxed agent usually blocks it; "
+              "re-run `render` with your environment's permission to run it outside the sandbox. "
+              "Wrote %s meanwhile." % (os.path.basename(chrome), svg_path))
+    else:
+        print("no PNG converter found (install rsvg-convert, or Chrome/Chromium/Edge); wrote %s instead" % svg_path)
+
+
+# --------------------------------------------------------------------------- editors
+
+
+VSCODE_FAMILY = [
+    # (name, CLI, extension dirs, hints found in env / bundle id / helper paths)
+    ("Cursor", "cursor", ["~/.cursor/extensions"], ["cursor", "todesktop"]),
+    ("Windsurf", "windsurf", ["~/.windsurf/extensions", "~/.codeium/windsurf/extensions"], ["windsurf", "codeium"]),
+    ("Antigravity", "antigravity", ["~/.antigravity/extensions", "~/.gemini/antigravity/extensions"], ["antigravity"]),
+    ("VS Code Insiders", "code-insiders", ["~/.vscode-insiders/extensions"], ["insiders"]),
+    ("VSCodium", "codium", ["~/.vscode-oss/extensions"], ["vscodium", "codium"]),
+    ("VS Code", "code", ["~/.vscode/extensions"], ["vscode", "visual studio code"]),
+]
+EXCALIDRAW_EXT = "pomdtr.excalidraw-editor"
+
+
+def has_ext(dirs):
+    for d in dirs:
+        d = os.path.expanduser(d)
+        if os.path.isdir(d) and any("excalidraw" in n.lower() for n in os.listdir(d)):
+            return True
+    return False
+
+
+def host_ide():
+    """Best guess at the IDE this agent runs inside, or None for a plain terminal."""
+    env = os.environ
+    if env.get("ORCA_APP_VERSION") or env.get("__CFBundleIdentifier", "").startswith("com.stablyai.orca"):
+        return "Orca"
+    hay = " ".join(
+        env.get(k, "")
+        for k in ("__CFBundleIdentifier", "TERM_PROGRAM", "VSCODE_GIT_ASKPASS_NODE", "VSCODE_IPC_HOOK_CLI", "GIT_ASKPASS", "CURSOR_TRACE_ID", "VSCODE_CWD")
+    ).lower()
+    if env.get("CURSOR_TRACE_ID"):
+        return "Cursor"
+    if env.get("TERM_PROGRAM") == "vscode" or "vscode" in hay or env.get("VSCODE_PID"):
+        for name, _, _, hints in VSCODE_FAMILY:
+            if any(h in hay for h in hints):
+                return name
+        return "VS Code"
+    return None
+
+
+def cmd_editors(args):
+    """Print where the user should open the blueprint, best option first."""
+    path = os.path.abspath(args.file) if args.file else None
+    host = host_ide()
+    picks = []
+    if host == "Orca":
+        orca = os.environ.get("ORCA_CLI_COMMAND") or shutil.which("orca")
+        picks.append(("orca", "Orca's Excalidraw editor (live, merges your writes)", ("%s file open %s --focus" % (orca, json.dumps(path))) if orca and path else None,
+                      "User: turn on Settings → Editor → Auto Save Files."))
+    for name, cli, dirs, _ in VSCODE_FAMILY:
+        if host != name:
+            continue
+        exe = shutil.which(cli)
+        if has_ext(dirs):
+            picks.append((cli, "%s with the Excalidraw extension (live)" % name, ("%s %s" % (exe, json.dumps(path))) if exe and path else None, "User: enable auto save (File → Auto Save)."))
+        else:
+            picks.append((cli + "-install", "%s: Excalidraw extension not installed" % name,
+                          ("%s --install-extension %s" % (exe, EXCALIDRAW_EXT)) if exe else None,
+                          "Ask the user before installing. Until then use the browser editor below."))
+    picks.append(("serve", "Browser editor: `blueprint.py serve FILE` (any OS, any agent; live, autosaves; needs internet for the editor scripts)",
+                  "python3 %s serve %s" % (json.dumps(os.path.abspath(__file__)), json.dumps(path) if path else "FILE"),
+                  "Run it in the background; it prints the URL and opens the browser. Inside an IDE, the URL also works in its built-in browser."))
+    print("host IDE: %s" % (host or "none detected (plain terminal or app)"))
+    for i, (key, what, cmd, note) in enumerate(picks, 1):
+        print("%d. [%s] %s" % (i, key, what))
+        if cmd:
+            print("     run:  %s" % cmd)
+        print("     %s" % note)
+
+
+def merge_elements(disk, posted):
+    """Per-element merge: higher version wins; ties go to the lower versionNonce (Excalidraw's rule)."""
+    by_id = {e["id"]: e for e in disk}
+    out, seen = [], set()
+    for p in posted:
+        d = by_id.get(p["id"])
+        if d is None or p.get("version", 0) > d.get("version", 0) or (p.get("version") == d.get("version") and p.get("versionNonce", 0) < d.get("versionNonce", 0)):
+            out.append(p)
+        else:
+            out.append(d)
+        seen.add(p["id"])
+    out.extend(e for e in disk if e["id"] not in seen)
+    return out
+
+
+def cmd_serve(args):
+    import http.server
+    import threading
+    import webbrowser
+
+    path = os.path.abspath(args.file)
+    if not os.path.exists(path):
+        die("no such file: %s (run init first)" % path)
+    lock = threading.Lock()
+    here = os.path.dirname(os.path.abspath(__file__))
+    with open(os.path.join(here, "editor.html"), encoding="utf-8") as f:
+        page = f.read().replace("__TITLE__", esc(os.path.basename(path))).replace("__FILE__", json.dumps(os.path.basename(path)))
+
+    def sig(els):
+        return sorted((e["id"], e.get("version")) for e in els)
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def send(self, code, body, ctype="application/json"):
+            data = body.encode("utf-8") if isinstance(body, str) else body
+            self.send_response(code)
+            self.send_header("content-type", ctype + "; charset=utf-8")
+            self.send_header("cache-control", "no-store")
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            if self.path == "/" or self.path.startswith("/?"):
+                return self.send(200, page, "text/html")
+            if self.path.startswith("/scene"):
+                m = os.path.getmtime(path)
+                since = self.path.partition("since=")[2]
+                if since and abs(float(since) - m) < 1e-6:
+                    return self.send(204, b"")
+                with lock:
+                    scene = load(path)
+                return self.send(200, json.dumps({"mtime": m, "elements": scene["elements"], "files": scene.get("files", {}),
+                                                  "background": scene.get("appState", {}).get("viewBackgroundColor", "#ffffff")}))
+            self.send(404, '{"error":"not found"}')
+
+        def do_POST(self):
+            if self.path != "/save":
+                return self.send(404, '{"error":"not found"}')
+            if self.headers.get("origin") not in (None, "http://127.0.0.1:%d" % port, "http://localhost:%d" % port):
+                return self.send(403, '{"error":"bad origin"}')
+            try:
+                body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))))
+            except ValueError:
+                return self.send(400, '{"error":"bad json"}')
+            with lock:
+                scene = load(path)
+                merged = merge_elements(scene["elements"], body.get("elements") or [])
+                files = dict(scene.get("files") or {})
+                files.update(body.get("files") or {})
+                if sig(merged) != sig(scene["elements"]) or files != scene.get("files"):
+                    scene["elements"] = merged
+                    scene["files"] = files
+                    write_json_atomic(path, scene)  # not the snapshot: the agent must still see these edits in `diff`
+            self.send(200, json.dumps({"mtime": os.path.getmtime(path)}))
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", args.port), H)
+    port = srv.server_address[1]
+    url = "http://127.0.0.1:%d/" % port
+    print("blueprint editor for %s\n  %s\n(Ctrl+C to stop)" % (path, url), flush=True)
+    if not args.no_open:
+        webbrowser.open(url)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        pass
 
 
 # --------------------------------------------------------------------------- main
@@ -1394,8 +1574,15 @@ def main():
     s.add_argument("out", help=".png (or .svg)")
     s.add_argument("--frame")
     s.add_argument("--max-width", type=int, default=2400)
+    s = sub.add_parser("editors")
+    s.add_argument("file", nargs="?")
+    s = sub.add_parser("serve")
+    s.add_argument("file")
+    s.add_argument("--port", type=int, default=0, help="default: a free port")
+    s.add_argument("--no-open", action="store_true", help="don't open a browser")
     a = p.parse_args()
-    {"init": cmd_init, "status": cmd_status, "diff": cmd_diff, "ack": cmd_ack, "apply": cmd_apply, "render": cmd_render}[a.cmd](a)
+    {"init": cmd_init, "status": cmd_status, "diff": cmd_diff, "ack": cmd_ack, "apply": cmd_apply, "render": cmd_render,
+     "editors": cmd_editors, "serve": cmd_serve}[a.cmd](a)
 
 
 if __name__ == "__main__":
