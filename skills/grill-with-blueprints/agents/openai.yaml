@@ -1,0 +1,5 @@
+interface:
+  display_name: "Grill with Blueprints"
+  short_description: "Grill a design on a shared Excalidraw canvas"
+policy:
+  allow_implicit_invocation: true
