@@ -21,9 +21,11 @@ One writer, skills for expertise, hard gates. The main session plans and writes 
 ## Install
 
 ```bash
-claude plugin marketplace add nate-raubenheimer/marula-skills   # or a local clone path
+claude plugin marketplace add nate-raubenheimer/marula-skills
 claude plugin install gummy-berry-juce@marula-skills
 ```
+
+`skills/grill-with-blueprints` is a symlink to the repo's standalone skill, so it stays one copy. Installing from GitHub copies the skill into the plugin. Installing from a local clone path skips the symlink, so add the root `marula-skills` plugin too if you work that way. On Windows, clone with symlinks enabled (Developer Mode, or `git config core.symlinks true`).
 
 When scaffolding a plugin from `template/`, replace the company and bundle placeholders (`COMPANY_NAME`, `BUNDLE_ID`, `PLUGIN_MANUFACTURER_CODE`) along with the plugin name; see the header comment in `template/CMakeLists.txt`.
 

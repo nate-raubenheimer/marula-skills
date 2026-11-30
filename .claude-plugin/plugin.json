@@ -1,7 +1,7 @@
 {
   "name": "marula-skills",
   "version": "0.1.0",
-  "description": "Marula Music's agent skills. grill-with-blueprints: a relentless design interview held on a shared Excalidraw canvas. content-quality-scorer: score web content against Google quality signals and rewrite it.",
+  "description": "Marula Music's agent skills. grill-with-blueprints: a relentless design interview held on a shared Excalidraw canvas. content-quality-scorer: score web content against Google's current people-first guidance and spam policies, and rewrite it.",
   "author": {
     "name": "Marula Music",
     "url": "https://github.com/nate-raubenheimer"

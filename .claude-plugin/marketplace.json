@@ -9,7 +9,7 @@
     {
       "name": "marula-skills",
       "source": "./",
-      "description": "Marula Music's agent skills: grill-with-blueprints (grill a design on a shared Excalidraw canvas) and content-quality-scorer (score web content for Google quality and rewrite it).",
+      "description": "Marula Music's agent skills: grill-with-blueprints (grill a design on a shared Excalidraw canvas) and content-quality-scorer (score web content against Google's people-first guidance and spam policies, and rewrite it).",
       "category": "productivity",
       "keywords": [
         "skills",

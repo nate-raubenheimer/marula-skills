@@ -5,7 +5,7 @@ Agent skills and plugins from [Marula Music](https://github.com/nate-raubenheime
 | Skill | What it does |
 |---|---|
 | [grill-with-blueprints](skills/grill-with-blueprints/) | A relentless design interview held on a shared Excalidraw canvas. The agent draws the blueprint, pins each round of questions to the part it's about, and reads your answers, comments and sketches back from the drawing. [Docs →](skills/grill-with-blueprints/README.md) |
-| [content-quality-scorer](skills/content-quality-scorer/) | Scores a URL or pasted copy against Google's content quality signals across 10 weighted metrics, then writes a rewrite that fixes what dragged the score down. [Docs →](skills/content-quality-scorer/README.md) |
+| [content-quality-scorer](skills/content-quality-scorer/) | Scores a URL or pasted copy against Google's current people-first content guidance and spam policies across 10 weighted metrics, then rewrites it to fix what dragged the score down. [Docs →](skills/content-quality-scorer/README.md) |
 
 More skills will follow.
 
@@ -13,7 +13,7 @@ More skills will follow.
 
 | Plugin | What it does |
 |---|---|
-| [gummy-berry-juce](plugins/gummy-berry-juce/) | Agent framework for building JUCE 9 audio plugins with CMake: contract-first pipeline, RT-safety hooks and gate, review and debugging agents, and a WebView project template. Claude Code plugin. [Docs →](plugins/gummy-berry-juce/README.md) |
+| [gummy-berry-juce](plugins/gummy-berry-juce/) | Agent framework for building JUCE 9 audio plugins with CMake: planning on a grill-with-blueprints canvas, a contract-first pipeline, RT-safety hooks and gate, review and debugging agents, and a WebView project template. Claude Code plugin. [Docs →](plugins/gummy-berry-juce/README.md) |
 
 ![grill-with-blueprints demo](skills/grill-with-blueprints/examples/saturator-demo.png)
 
