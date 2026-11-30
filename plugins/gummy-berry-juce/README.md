@@ -11,7 +11,7 @@ One writer, many specialists, hard gates. The main session plans and writes all 
 | Path | What |
 |---|---|
 | `standards/` | The enforced reference: RT rules, CMake structure, testing, style, CI |
-| `skills/` | Domain expertise loaded on demand (planning, rt-safety, dsp, ui, build, consult) |
+| `skills/` | Domain expertise loaded on demand, one folder per skill, each with a README: [plugin-planning](skills/plugin-planning/), [rt-safety](skills/rt-safety/), [dsp-design](skills/dsp-design/), [juce-ui](skills/juce-ui/), [build-and-validate](skills/build-and-validate/), [consult](skills/consult/) |
 | `agents/` | researcher · code-reviewer · bug-investigator · mechanic (read-only/serial, model-tiered) |
 | `commands/` | `/new-plugin` `/feature` (full lane) · `/fix` (light lane) · `/gate` |
 | `hooks/` | Harness-normalized edit hooks: format-on-edit, rt-safety-check |
