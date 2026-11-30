@@ -53,9 +53,7 @@ Trigger phrases that invoke this skill automatically:
 
 ### In Claude (Cowork / Claude Code)
 
-1. Download or clone this repo
-2. Copy `SKILL.md` into your skills directory (e.g. `_Resources/Skills/content-quality-scorer/SKILL.md`)
-3. Load the skill in your Claude session
+Install the marula-skills plugin (see the [repo README](../../README.md#install)), or copy this folder into your agent's skills directory.
 
 ### As a `.skill` file
 

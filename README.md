@@ -5,6 +5,7 @@ Agent skills and plugins from [Marula Music](https://github.com/nate-raubenheime
 | Skill | What it does |
 |---|---|
 | [grill-with-blueprints](skills/grill-with-blueprints/) | A relentless design interview held on a shared Excalidraw canvas. The agent draws the blueprint, pins each round of questions to the part it's about, and reads your answers, comments and sketches back from the drawing. [Docs →](skills/grill-with-blueprints/README.md) |
+| [content-quality-scorer](skills/content-quality-scorer/) | Scores a URL or pasted copy against Google's content quality signals across 10 weighted metrics, then writes a rewrite that fixes what dragged the score down. [Docs →](skills/content-quality-scorer/README.md) |
 
 More skills will follow.
 
