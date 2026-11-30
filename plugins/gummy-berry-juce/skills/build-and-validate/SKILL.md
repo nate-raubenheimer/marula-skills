@@ -5,40 +5,39 @@ description: Build, test, and validation workflow for gummy-berry JUCE projects 
 
 # Build & Validate
 
-Structure/conventions: [standards/20-cmake-structure.md](../../standards/20-cmake-structure.md). CI/signing: [standards/50-ci-release.md](../../standards/50-ci-release.md).
-
 ## Daily loop
 
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=Debug -DGB_JUCE_PATH="$HOME/JUCE" \
-      -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-cmake --build build --parallel                 # or --target MyPlugin_Standalone
-open "build/MyPlugin_artefacts/Debug/Standalone/MyPlugin.app"   # fastest iteration
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DGB_JUCE_PATH="$HOME/JUCE"
+cmake --build build --target MyPlugin_Standalone   # fastest iteration
 ```
 
-## The gate — `scripts/gate.sh`
+Node.js and npm are build dependencies (the WebView UI bundle).
 
-Run before claiming ANY task done. It is blocking and sequential:
+## The gate: `scripts/gate.sh`
 
-1. Configure + build **Release with warnings-as-errors**
-2. **clang-tidy** over project sources (uses compile_commands.json)
-3. **CTest** (Catch2 suite)
-4. **pluginval --strictness-level 10** on the built VST3
+Run it before calling any task done. It's blocking and sequential:
 
-A gate failure is the task not being done — never argue with it, never weaken it to pass. If a tool is missing, install it (`brew install cmake clang-format llvm && brew install --cask pluginval`); the gate fails loudly rather than skipping.
+1. Release build with warnings as errors
+2. clang-tidy over `src/`
+3. CTest (the Catch2 suite)
+4. pluginval at strictness 10 on the VST3
 
-## Interpreting common failures
+A red gate means the task isn't done. Never weaken the gate to get a pass. If a tool is missing, install it (`brew install cmake ninja node clang-format llvm && brew install --cask pluginval`; clang-tidy lives in `$(brew --prefix llvm)/bin`). The gate fails loudly rather than skipping a stage.
+
+## Common failures
 
 | Symptom | Usual cause |
 |---|---|
-| pluginval hangs/times out | Deadlock or blocking wait in processBlock/prepareToPlay — check locks first |
-| pluginval state-restore fail | get/setStateInformation asymmetry, or parameter added without new ParameterID version |
-| Works Debug, fails Release | UB (uninitialized read, aliasing) — run the ASan/UBSan test build before guessing |
-| AU not showing in Logic | Bundle ID/manufacturer code collision, or stale AU cache: `killall -9 AudioComponentRegistrar` |
-| Random CI-only failures | Assumed block size / channel count / sample rate — see spec-test matrix in [standards/30-testing.md](../../standards/30-testing.md) |
+| pluginval hangs or times out | Blocking wait or lock in `processBlock`/`prepareToPlay` |
+| pluginval state-restore failure | `get`/`setStateInformation` asymmetry, or a parameter added without a new `ParameterID` version |
+| Works in Debug, fails in Release | Undefined behaviour; run the ASan/UBSan build before guessing |
+| AU missing in Logic | Bundle ID or manufacturer-code collision, or a stale cache: `killall -9 AudioComponentRegistrar` |
+| CI-only failures | Assumed block size, channel count or sample rate; see the matrix in [standards/testing.md](../../standards/testing.md) |
+| Code that compiles nowhere but a test target | A `JucePlugin_*` macro the console-app target doesn't define; see `docs/critical-patterns.md` |
 
 ## Rules
 
-- Never edit generated files (`build/`, `*_artefacts`, JuceLibraryCode) — fix the source (CMake or contracts).
-- Never commit with a red gate; the pre-commit hook enforces format + RT-scan, CI enforces the rest.
-- Build failures you can't root-cause in two attempts → dispatch **bug-investigator**, don't loop.
+- Never edit generated files (`build*/`, `*_artefacts`, `ui/dist/`); fix the source.
+- Never commit on a red gate. The pre-commit hook enforces formatting and the RT scan; CI enforces the rest.
+- If you can't find a build failure's root cause in two attempts, stop and dispatch **bug-investigator** instead of looping.

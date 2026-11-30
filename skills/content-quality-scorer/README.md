@@ -1,107 +1,63 @@
 # content-quality-scorer
 
-A Claude skill that audits web content for Google content quality signals, scores it across 10 weighted metrics, and produces a full rewrite — all in one pass.
+Scores a web page or pasted copy against Google's current guidance for people-first content and its spam policies, then rewrites it to fix what dragged the score down. Works in any agent that supports Agent Skills (Claude Code, Codex, Cursor, Gemini CLI/Antigravity, VS Code), with any model.
 
-## What it does
+## What you get
 
-Drop in a URL or paste content and get back:
+- **A report**: 10 weighted metrics, a score out of 100, a plain verdict, the critical issues, specific improvements, and what to keep.
+- **A rewrite** when the score is under 80: the complete, publishable text, not a list of suggestions. At 80 or above you get targeted edits and the offer of a full rewrite.
 
-- A scored report across 10 Google quality dimensions (thin content, keyword stuffing, E-E-A-T, AI slop signals, and more)
-- A weighted final score out of 100 with a plain-English verdict
-- A complete rewritten version that fixes the specific issues that dragged the score down
+The rewrite never invents experience, credentials, data or quotes. Where the piece needs something only you can supply, such as a test result or first-hand detail, it leaves an `[ADD: …]` placeholder. Fact-check it before publishing; Google asks for human review of AI-assisted content.
 
-No vague "add more depth" suggestions. The rewrite *is* the suggestion.
+## What it measures
 
-## Scoring system
+The rubric follows Google's *Creating helpful, reliable, people-first content* page, including the main-content attributes it added in 2026 (effort, originality, talent or skill, accuracy), and the *Spam policies*. The sources, the date they were last checked, and a log of recent updates are in [references/google-guidance.md](references/google-guidance.md).
 
 | # | Metric | Weight |
 |---|--------|--------|
-| 1 | Originality | 15% |
-| 2 | User Intent Satisfaction | 15% |
-| 3 | Depth & Comprehensiveness | 15% |
-| 4 | Keyword Naturalness | 10% |
-| 5 | Scraping / Duplication Risk | 10% |
-| 6 | E-E-A-T Signals | 10% |
-| 7 | Added Value Beyond Basics | 10% |
-| 8 | Content Structure & Readability | 5% |
-| 9 | Real Human Usefulness | 5% |
-| 10 | Auto-Generation / AI Slop Risk | 5% |
+| 1 | Purpose & intent fit | 15% |
+| 2 | Originality | 15% |
+| 3 | Effort & depth | 15% |
+| 4 | Accuracy & trust (stricter for health, money and safety topics) | 15% |
+| 5 | Expertise & experience | 10% |
+| 6 | Spam-policy risk (keyword stuffing, scraping, scaled content, thin affiliation…) | 10% |
+| 7 | Authorship & transparency | 5% |
+| 8 | Search-engine-first signals (padding, filler, misleading titles, fake freshness) | 5% |
+| 9 | Structure & readability | 5% |
+| 10 | Reader value | 5% |
 
-### Verdict thresholds
+**Score** = Σ (metric score × weight) × 10. A clear spam-policy violation caps the score at 39 whatever the other metrics say.
 
 | Score | Verdict |
 |-------|---------|
-| 80–100 | ✅ Passes — likely to rank well |
-| 60–79 | ⚠️ Marginal — improvements needed |
-| 40–59 | ❌ Needs Rewrite — high risk of suppression |
-| 0–39 | 🚨 Critical — do not publish as-is |
+| 80–100 | ✅ Strong: meets the people-first bar |
+| 60–79 | ⚠️ Marginal: useful but replaceable |
+| 40–59 | ❌ Weak: needs a rewrite |
+| 0–39 | 🚨 At risk: little value, or a spam-policy risk |
 
-## How to trigger it
+## How it talks about Google
 
-Load this skill in Claude and use it any time you want to:
+It uses Google's own terms. Panda and the Helpful Content system are retired as named systems; both now sit inside core ranking. Unhelpful content isn't "penalized"; it just isn't what core ranking rewards. Spam-policy violations lead to demotion or removal, sometimes through a manual action. AI-written content isn't a violation in itself, and E-E-A-T is a lens rather than a ranking factor. The scorer won't recommend tactics Google says don't matter, such as word-count targets, llms.txt or special AI markup.
 
-- Check whether a page would be penalized by Google
-- Audit content for thin content signals before publishing
-- Score a piece of writing and get a better version back
-- Answer questions like "is this good enough to rank?" or "does this have keyword stuffing?"
+## Using it
 
-Trigger phrases that invoke this skill automatically:
+Paste content or give a URL and ask, for example:
 
-> "is this thin content", "score this content", "will Google rank this", "content quality check", "audit this page", "check this URL for SEO quality", "does this have keyword stuffing", "is this good enough to rank", "rewrite this so Google will rank it"
+> "Score this content", "Is this thin content?", "Audit this page: https://…", "Does this have keyword stuffing?", "Is this good enough to rank?", "Rewrite this so Google will rank it"
 
-## Installation
+For a URL it fetches the page and scores the main content, taking the byline, date and author links into account. For pasted text, authorship signals are unknown and the report says so.
 
-### In Claude (Cowork / Claude Code)
+## Install
 
-Install the marula-skills plugin (see the [repo README](../../README.md#install)), or copy this folder into your agent's skills directory.
-
-### As a `.skill` file
-
-If you have a `.skill` bundle, install it directly via the Claude desktop app: **Settings → Capabilities → Install Skill**.
-
-## Input formats
-
-The skill accepts:
-
-- **A URL** — fetches and analyses the full visible body text
-- **Pasted content** — analyses directly
-- **Both** — uses the fetched URL as the primary source, cross-referenced with pasted content
-
-## Output structure
-
-```
-📊 Google Content Quality Report
-   Content analysed: [URL or excerpt]
-   Date assessed: [date]
-
-Overall Score: X/100 — [VERDICT]
-
-Metric Breakdown
-   [10 rows with per-metric scores and 1–2 sentence assessments]
-
-🔴 Critical Issues
-🟡 Improvements to Consider
-🟢 What's Working
-
-Bottom Line
-   [2–3 sentence plain-language verdict]
-
----
-
-✍️ Rewritten Version
-   [Complete rewritten content, ready to publish]
+```bash
+npx skills add nate-raubenheimer/marula-skills --skill content-quality-scorer
 ```
 
-## Analytical approach
+Or install the Claude Code plugin (`/plugin marketplace add nate-raubenheimer/marula-skills`, then `/plugin install marula-skills@marula-skills`), or copy this folder into your agent's skills directory. The [repo README](../../README.md#install) has the details.
 
-The skill evaluates content the way a thoughtful Google engineer would — not as a checklist robot. The calibration questions it uses internally:
+## Keeping it current
 
-- If I removed the keywords, would this still be useful?
-- Could this exact article have been written about a different topic with minimal changes?
-- Is there a single sentence here that would surprise an expert in this field?
-- Would a subject matter expert cringe reading this?
-
-This cuts through surface signals (length, headings, keyword presence) to the actual quality of the thinking underneath.
+Google revises this guidance several times a year. When `references/google-guidance.md` is more than about six months old, or after a core or spam update, re-check the sources it lists and update the rubric and the date. The skill itself prompts a browsing-capable agent to skim the sources when the date is stale.
 
 ## License
 

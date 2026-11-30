@@ -1,21 +1,8 @@
 #!/usr/bin/env node
-// ui/build.mjs — esbuild bundling for the WebView UI (8.2 / AUD-88).
-//
-// Bundles ui/js/main.js -- which imports the JUCE frontend relay library via
-// a relative "./juce/index.js" ES import (copied from the JUCE checkout at
-// CMake configure time; see CMakeLists.txt's file(COPY ...) step, never
-// edited by hand) -- into a single dist/main.js, and ui/css/main.css into
-// dist/main.css.
-//
-// CMakeLists.txt runs `npm install` + `npm run build` synchronously at
-// configure time, because juce_add_binary_data embeds file contents when
-// CMake configures, so the bundle must already exist on disk before that
-// call runs. A CMake custom command additionally reruns this script at BUILD
-// time whenever ui/js or ui/css change, so `cmake --build` alone (no
-// reconfigure) picks up UI edits and the embedded BinaryData gets refreshed.
-//
-// `npm run watch` keeps dist/ live for disk-served dev iteration via
-// GB_UI_DIR (see AGENTS.md / src/PluginEditor.cpp's getResource()).
+// ui/build.mjs: bundles js/main.js (including the @juce-framework/webview
+// package) into dist/main.js and css/main.css into dist/main.css. CMake runs
+// this at configure time and again at build time when UI sources change.
+// `npm run watch` keeps dist/ live for disk-served dev iteration (GB_UI_DIR).
 
 import { build, context } from 'esbuild';
 import { fileURLToPath } from 'node:url';

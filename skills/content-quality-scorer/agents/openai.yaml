@@ -1,0 +1,5 @@
+interface:
+  display_name: "Content Quality Scorer"
+  short_description: "Score content against Google quality guidance and rewrite it"
+policy:
+  allow_implicit_invocation: true

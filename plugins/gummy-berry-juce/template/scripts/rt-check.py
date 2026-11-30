@@ -3,7 +3,7 @@
 
 Scans realtime function bodies (processBlock / processSample / renderNextBlock /
 getNextAudioBlock / process) for banned operations per the gummy-berry standards
-(standards/10-realtime-rules.md). Usage: scripts/rt-check.py <file.cpp> [...]
+(standards/realtime.md). Usage: scripts/rt-check.py <file.cpp> [...]
 Exit 1 if violations are found.
 """
 import re
@@ -73,7 +73,7 @@ def main() -> int:
         if path.endswith((".cpp", ".h", ".hpp", ".cc", ".cxx")):
             all_findings.extend(scan(path))
     if all_findings:
-        print("RT-SAFETY violations (standards/10-realtime-rules.md):", file=sys.stderr)
+        print("RT-SAFETY violations (gummy-berry-juce standards/realtime.md):", file=sys.stderr)
         for f in all_findings:
             print(f"  {f}", file=sys.stderr)
         return 1

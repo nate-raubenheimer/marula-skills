@@ -5,31 +5,29 @@ description: DSP design and implementation guidance for JUCE plugins — algorit
 
 # DSP Design
 
-## Library-first rule
+All audio-thread code also follows [rt-safety](../rt-safety/SKILL.md); load it alongside this skill.
 
-Never hand-roll what a maintained library does well. Selection order:
+## Library first
 
-1. **`juce::dsp`** — `ProcessorChain`, IIR/FIR, `StateVariableTPTFilter`, `Convolution` (has built-in background loader), `FFT`, `Oversampling`, `LadderFilter`, `Compressor`/`Limiter`, `SIMDRegister`.
-2. **`chowdsp_utils`** — when juce::dsp isn't enough: Butterworth/Chebyshev/SVF variants, linear-phase EQ, anti-aliased waveshapers, resamplers, SIMD buffers. Check module licenses (mixed BSD/GPL3).
-3. **Hand-rolled** — only with justification in `docs/contracts/architecture.md` (novel algorithm, character/voicing, performance). Hand-rolled units get the strictest test coverage.
+Don't hand-roll what a maintained library does well:
 
-## Non-negotiable habits
+1. **`juce::dsp`**: IIR/FIR, `StateVariableTPTFilter`, `LadderFilter`, `Convolution` (loads in the background), `FFT`, `Oversampling`, `Compressor`/`Limiter`, `SIMDRegister`.
+2. **`chowdsp_utils`** when `juce::dsp` falls short: more filter families, linear-phase EQ, anti-aliased waveshapers, resamplers. Check each module's licence (mixed BSD/GPL3).
+3. **Hand-rolled** only with a reason recorded in `docs/contracts/architecture.md` (novel algorithm, character, performance). Hand-rolled units get the strictest tests.
 
-- `juce::ScopedNoDenormals` in processBlock (FTZ/DAZ); denormal-prone feedback paths (filters, reverbs) still add a tiny DC offset or flush explicitly where FTZ can't reach.
-- **Smooth every audible parameter** — `juce::SmoothedValue`, ramp time from the parameter spec. Zipper noise is a defect, not a nitpick.
-- **Oversample nonlinear stages** (`juce::dsp::Oversampling`) — waveshapers/saturators alias without it; report added latency via `setLatencySamples()`.
-- Coefficients recompute on parameter change, not per-sample; use `constexpr` tables where possible.
-- Reset ALL state (filters, delays, smoothers, envelopes) in `prepareToPlay` and `reset()` — stale state across transport jumps is a classic bug.
-- Process in `float`; use `double` only where numerically justified (filter coefficients at low frequencies, accumulation).
+For algorithms (filter topologies, BLEP/BLAMP, physical models, detector design), work from the actual paper or reference implementation, not from memory, and cite it in the architecture contract.
+
+## Habits that aren't optional
+
+- `juce::ScopedNoDenormals` in `processBlock`; feedback paths (filters, reverbs) that FTZ can't reach get explicit flushing or a tiny DC offset.
+- Smooth every audible parameter (`juce::SmoothedValue`, ramp time from the parameter spec). Zipper noise is a defect.
+- Oversample nonlinear stages (`juce::dsp::Oversampling`) and report the added latency with `setLatencySamples()`.
+- Recompute coefficients when parameters change, not per sample.
+- Reset all state (filters, delay lines, smoothers, envelopes) in `prepareToPlay` and `reset()`.
+- Process in `float`; use `double` only where the numerics demand it (low-frequency coefficients, accumulators).
 
 ## Workflow: prototype → voice → lock
 
-1. Design on paper in the architecture contract (signal flow, algorithm choices) first.
-2. Prototype freely — Standalone format build is the fast loop; voice by ear.
-3. When it sounds right, **lock it with spec tests** per [standards/30-testing.md](../../standards/30-testing.md): silence/NaN/level/frequency-response/reset tests + a characterization render. Only then merge.
-
-## Consult, don't guess
-
-For algorithm questions (filter topologies, BLEP/BLAMP, physical modeling, dynamics detector design), dispatch the **researcher** agent to find the actual literature/reference implementation rather than working from memory. Cite what you used in the architecture contract.
-
-All audio-thread code obeys [rt-safety](../rt-safety/SKILL.md) — load it alongside this skill.
+1. Sketch the signal flow and algorithm choices in the architecture contract.
+2. Prototype in the Standalone build and voice it by ear.
+3. When it sounds right, lock it with the spec tests in [standards/testing.md](../../standards/testing.md), then merge.

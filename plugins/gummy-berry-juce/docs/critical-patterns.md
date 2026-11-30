@@ -26,7 +26,7 @@ Format:
 ## Stale JUCE APIs from training data (2026-07-14)
 **Symptom:** generated code references JUCE symbols that don't compile.
 **Cause:** models emit deprecated/renamed JUCE APIs from older training data.
-**Rule:** verify any non-everyday JUCE symbol against the local checkout (`grep -r <symbol> ~/JUCE/modules/<module>/`) before using it; dispatch the researcher agent for anything unfamiliar.
+**Rule:** verify any non-everyday JUCE symbol against the JUCE source the project actually builds with (`grep -r <symbol> <JUCE>/modules/<module>/`) before using it, and read JUCE's `BREAKING_CHANGES.md` when moving between versions.
 
 ## CFSTR on JucePlugin_CFBundleIdentifier needs JUCE_STRINGIFY (2026-09-15)
 **Symptom:** `CFSTR (JucePlugin_CFBundleIdentifier)` fails with "expected ')'" in the real plugin target, but the same line compiles fine in a console-app test target.
@@ -42,3 +42,8 @@ Format:
 **Symptom:** clang-tidy gate fails (this project's config treats `bugprone-*` as hard errors) on lines like `const juce::StringArray choices { "A", "B" };` at anonymous-namespace/file scope.
 **Cause:** any object with static storage duration whose constructor could throw (StringArray's can, via allocation) triggers this check, because an exception during static init before `main()` is unrecoverable.
 **Rule:** don't cache small `juce::StringArray`/similar lookup tables as file-scope `const` globals in plugin source — build them as local variables inside the function that uses them (they're cheap; JUCE plugins call these constructor/layout paths rarely, not per-block), or make them non-static class members initialized in a constructor body.
+
+## WebView frontend library moved to npm in JUCE 9 (2026-11-30)
+**Symptom:** configure fails copying `modules/juce_gui_extra/native/javascript/index.js`, or the UI loads with a version-mismatch warning in the console (and a `jassert` in Debug).
+**Cause:** JUCE 9.0.1 moved the JS integration to `native/typescript/webview-interop` and published it as the `@juce-framework/webview` npm package. The C++ backend checks that the frontend reports exactly the version bundled with its `juce_gui_extra` module.
+**Rule:** depend on `@juce-framework/webview` in `ui/package.json`, pinned exactly to the version in `<JUCE>/modules/juce_gui_extra/native/typescript/webview-interop/package.json` (1.0.0 for JUCE 9.0.x). Bump it whenever you bump JUCE.

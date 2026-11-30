@@ -9,7 +9,7 @@
     {
       "name": "marula-skills",
       "source": "./",
-      "description": "Marula Music's agent skills: grill-with-blueprints (grill a design on a shared Excalidraw canvas) and content-quality-scorer (score web content for Google quality and rewrite it).",
+      "description": "Marula Music's agent skills: grill-with-blueprints (grill a design on a shared Excalidraw canvas) and content-quality-scorer (score web content against Google's people-first guidance and spam policies, and rewrite it).",
       "category": "productivity",
       "keywords": [
         "skills",
@@ -25,7 +25,7 @@
     {
       "name": "gummy-berry-juce",
       "source": "./plugins/gummy-berry-juce",
-      "description": "Agent framework for JUCE audio plugin development: contract-first pipeline, RT-safety enforcement, cost-tiered agents.",
+      "description": "Agent framework for JUCE 9 audio plugin development: contract-first pipeline, RT-safety enforcement, review and debugging agents.",
       "category": "development",
       "keywords": [
         "juce",

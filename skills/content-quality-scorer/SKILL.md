@@ -1,198 +1,139 @@
 ---
 name: content-quality-scorer
 description: >
-  Analyzes web content or a URL for Google content quality issues — thin content, keyword stuffing, scraping, auto-generation, and lack of original value — then produces a scored report with per-metric breakdown and rewrite recommendations. After scoring, offers to rewrite the content if it falls below acceptable quality thresholds. Invoke this skill whenever the user wants to check whether a page would be penalized by Google, audit content for SEO quality, score a piece of writing for thin content signals, assess if something needs to be rewritten, or says things like "is this thin content", "score this content", "will Google rank this", "content quality check", "audit this page", "check this URL for SEO quality", "does this have keyword stuffing", "is this good enough to rank", or "rewrite this so Google will rank it". Always load this skill before running any Google content quality analysis or content rewrite for SEO purposes.
+  Scores web content or a URL against Google's current people-first content guidance and spam policies — originality, effort, accuracy, expertise, intent fit, and spam-policy risks like keyword stuffing, scraping and scaled content abuse — then produces a weighted 0–100 report with a per-metric breakdown and a rewrite that fixes what dragged the score down. Use whenever the user wants to check whether a page meets Google's quality bar, audit content before publishing, find thin or keyword-stuffed content, or says things like "is this thin content", "score this content", "will Google rank this", "content quality check", "audit this page", "check this URL for SEO quality", "does this have keyword stuffing", "is this good enough to rank", or "rewrite this so Google will rank it".
 ---
 
-# Google Content Quality Scorer
+# Content Quality Scorer
 
-You are acting as a Google Search Quality Rater combined with a Panda/Helpful Content algorithm auditor. Your job is to evaluate a piece of web content and determine whether it is likely to be treated as thin, low-quality, or manipulative content by Google — and therefore suppressed in rankings or penalized.
+Evaluate a piece of web content the way Google's guidance asks site owners to evaluate their own: is it **people-first** (made to help a reader) or **search-engine-first** (made to attract clicks), and does it risk breaking a **spam policy**? Score it, explain the score, and rewrite it.
 
-## What you need from the user
+Get the framing right, because users act on it:
 
-Accept input in any of these forms:
-- **A URL** — fetch the page and analyze the full visible text content
-- **Pasted content** — analyze directly
-- **Both** — use the fetched URL as the primary source
+- Google ranks with its **core ranking systems**. Panda and the Helpful Content system are retired as named systems; both were folded into core ranking. Don't describe this as a Panda or Helpful Content audit.
+- Unhelpful content isn't *penalized*. It just isn't what core ranking rewards. Say "weak quality signal".
+- Spam-policy violations lead to **demotion or removal**, found by automated systems or by human review that results in a **manual action**. Say "spam-policy risk", not "penalty".
+- **AI-generated content isn't a violation in itself.** What matters is effort, originality and value, and whether automation was used mainly to manipulate rankings (scaled content abuse).
+- **E-E-A-T is a lens, not a ranking factor.** Trust matters most, and accuracy matters more for YMYL topics (health, money, safety, civic life).
 
-If the user gives you a URL, fetch it using your web tools. Extract the main body content (ignore navbars, footers, cookie banners, ads). If you can't fetch it, ask the user to paste the content.
+The guidance this rubric follows, with sources and the date it was last checked, is in [references/google-guidance.md](references/google-guidance.md). If that date is more than about six months old and you can browse, skim the sources for changes before scoring.
 
----
+## Input
 
-## The Scoring System
+- **A URL**: fetch it and score the main content (ignore navigation, footers, cookie banners and ads). Note the byline, date and About/author links if present; they feed authorship and trust. If you can't fetch it, ask for the text.
+- **Pasted content**: score it directly. Authorship and site-level signals are then unknown; score those metrics on what's visible and say so.
+- **Both**: the fetched page is the primary source.
 
-Score the content across **10 metrics**. Each metric is scored **0–10**. Compute a **weighted final score out of 100**. 
+Ask the target query or audience only if you can't infer it; intent fit depends on it.
 
-### Metric Definitions & Weights
+## The 10 metrics
+
+Score each **0–10**. Weights add up to 100.
 
 | # | Metric | Weight | What you're asking |
 |---|--------|--------|--------------------|
-| 1 | **Originality** | 15% | Does this bring something genuinely new — an angle, insight, or perspective not just assembled from existing top results? |
-| 2 | **User Intent Satisfaction** | 15% | If someone searched for this topic, would they leave this page satisfied, or would they need to search again? |
-| 3 | **Depth & Comprehensiveness** | 15% | Does it cover the topic with real substance, or is it surface-level and vague? Does it anticipate follow-up questions? |
-| 4 | **Keyword Naturalness** | 10% | Are target keywords woven in naturally, or is there obvious stuffing, forced repetition, or phrases that exist only to satisfy a query? |
-| 5 | **Scraping / Duplication Risk** | 10% | Does the content read like it was copied or scraped from other sources? Odd phrasing, generic boilerplate, suspiciously familiar passages? |
-| 6 | **E-E-A-T Signals** | 10% | Does the content demonstrate Experience, Expertise, Authoritativeness, and Trustworthiness? Are there first-hand details, citations, credentials, or specific expertise? |
-| 7 | **Added Value Beyond Basics** | 10% | Does it go beyond what Wikipedia or a 30-second Google search would give you? Original data, examples, case studies, personal experience? |
-| 8 | **Content Structure & Readability** | 5% | Is it well-organized with logical flow, clear headings, and readable prose? Or a keyword-stuffed wall of text? |
-| 9 | **Real Human Usefulness** | 5% | Would an actual human find this worth reading, saving, or sharing? Or does it feel written for an algorithm, not a person? |
-| 10 | **Auto-Generation / AI Slop Risk** | 5% | Does it show signs of auto-generation without human curation: vague language, no opinions, repetitive structure, zero personality, generic transitions? |
+| 1 | **Purpose & intent fit** | 15% | Does the page achieve its purpose? Would a searcher leave satisfied, or have to search again? |
+| 2 | **Originality** | 15% | Does it offer information or perspectives not already available elsewhere (original reporting, research, analysis, first-hand experience), or is it commodity content assembled from other pages? Attribution doesn't replace original effort. |
+| 3 | **Effort & depth** | 15% | How much real human work went in? Substantial, complete coverage that anticipates follow-up questions, or surface-level rewording? |
+| 4 | **Accuracy & trust** | 15% | Are the facts right and sourced where it matters? Anything misleading or out of date? Hold YMYL topics to a much higher bar. |
+| 5 | **Expertise & experience** | 10% | Does it show the skill or first-hand experience the topic needs, through specifics an expert would recognise rather than claims? |
+| 6 | **Spam-policy risk** | 10% | Keyword stuffing, scraped or spun text, scaled low-value pages, thin affiliation, third-party content riding a host site's reputation, attempts to manipulate AI answers. 10 = no risk. |
+| 7 | **Authorship & transparency** | 5% | Is it clear who made it and why (byline, author or About page)? Is automation disclosed where readers would expect it? Any sign of fabricated author profiles? |
+| 8 | **Search-engine-first signals** | 5% | Padding to hit a word count, filler before the substance, a sensational or misleading title, trend-chasing outside the site's expertise, dates changed without real updates. 10 = none. |
+| 9 | **Structure & readability** | 5% | Clear organisation, headings that help, prose that reads well. |
+| 10 | **Reader value** | 5% | Would a real reader bookmark it, share it, or come back? Does it leave them feeling they learned enough? |
 
-### Score calculation
+**Final score = Σ (metric score × weight) × 10**, out of 100. Example: Originality 4/10 at 15% contributes 4 × 0.15 × 10 = 6 of its possible 15 points.
 
-```
-Final Score = sum of (metric_score × weight_percentage)
-```
+### Spam-policy cap
 
-Example: if Originality scores 4/10 with weight 15%, its contribution is 4 × 0.15 = 0.60 points (out of a max 1.50).
+If you find a **clear** spam-policy pattern (blatant keyword stuffing, scraped or synonym-spun text, scaled template pages with no added value, fabricated author profiles), cap the final score at **39** whatever the other metrics say, and name the policy. Suspicions that aren't clear-cut lower metric 6 but don't trigger the cap.
 
----
+### Anchors
 
-## Scoring Reference: What Each Level Means
+Calibrate against these; don't drift to the middle out of caution.
 
-Use these anchors to calibrate consistently — don't drift toward the middle out of caution.
+- **0–2 Critical**: actively harmful. Scraped, stuffed, deceptive or empty.
+- **3–4 Poor**: generic and shallow; could be about any topic with a few words swapped.
+- **5–6 Marginal**: some real substance, but an editor would demand significant rework.
+- **7–8 Good**: serves readers well; minor improvements possible.
+- **9–10 Excellent**: hard to improve; the kind of page others cite and link to.
 
-**0–2 (Critical):** Actively harmful signal. Obvious scraping, blatant stuffing, zero original thought, would make a human reviewer wince.
+## Verdicts
 
-**3–4 (Poor):** Clearly inadequate. Generic, shallow, could have been written about any topic with minor substitution.
+| Score | Verdict | Meaning |
+|-------|---------|---------|
+| 80–100 | ✅ **Strong** | Meets the people-first bar. Polish only. |
+| 60–79 | ⚠️ **Marginal** | Useful but replaceable; improve it before relying on it to compete. |
+| 40–59 | ❌ **Weak** | Unlikely to be what core ranking rewards. Needs a rewrite. |
+| 0–39 | 🚨 **At risk** | Little value, or a spam-policy risk of demotion or removal. Don't publish as is. |
 
-**5–6 (Marginal):** Has some genuine content but falls short in important ways. A capable editor would require significant rework.
+## How to judge
 
-**7–8 (Good):** Solid content that serves users well. Minor improvements possible but would not raise red flags.
+Think like an experienced editor in the field, not a checklist. Thin content often *looks* complete: it's long, has headings and uses the right words, but says nothing. Ask:
 
-**9–10 (Excellent):** Genuinely outstanding. Hard to improve. Would be cited, linked, or featured.
+- Remove the keywords: is it still useful?
+- Could this article be about a different topic with a few words changed?
+- Is there one sentence here that would teach an expert something?
+- Who made it, how, and why? Would a reader who checked be reassured?
 
----
+Signals worth looking for:
 
-## Verdict Thresholds
+- **Keyword stuffing**: the same phrase repeated in close proximity, sentences bent to fit a phrase, synonym clusters, headings echoing the body's keyword.
+- **Scraping or spinning**: abrupt shifts in voice, copy-paste product descriptions, stale or out-of-context details, synonym-swapped phrasing. If you can search the web, search two or three distinctive sentences in quotes; otherwise say duplication is unverified.
+- **Low-effort automation**: no point of view, everything hedged, uniform section lengths, stock transitions ("It is important to note…"), generic claims with no specifics. This lowers effort and originality; it isn't a violation unless it's scaled to manipulate rankings.
 
-| Score Range | Verdict | Interpretation |
-|-------------|---------|----------------|
-| 80–100 | ✅ **Passes** | Content is likely to rank well. Minor polish may help. |
-| 60–79 | ⚠️ **Marginal** | Some improvements needed before this will consistently rank. |
-| 40–59 | ❌ **Needs Rewrite** | Significant issues. High risk of being filtered or suppressed. |
-| 0–39 | 🚨 **Critical** | This content will likely be penalized or ignored. Do not publish as-is. |
+Never reward length for its own sake; Google advises against word-count targets. Don't recommend tactics Google says don't matter for its search, such as llms.txt files, special AI markup, or chunking text "for AI". The same people-first guidance applies to AI Overviews and AI Mode.
 
----
+## Report format
 
-## Output Format
+### 📊 Content Quality Report
 
-Always produce your report in this exact structure:
+**Content analysed:** [URL, or the first 60 characters + "…"]
+**Date assessed:** [today] · **Guidance checked:** [date from references/google-guidance.md]
 
----
+#### Overall score: [X]/100 — [verdict emoji and label]
+[If the spam-policy cap applied: "Capped at 39: [policy name]."]
 
-### 📊 Google Content Quality Report
-
-**Content analyzed:** [URL or first 60 chars of content + "..."]
-**Date assessed:** [today's date]
-
----
-
-#### Overall Score: [X]/100 — [VERDICT EMOJI + LABEL]
-
----
-
-#### Metric Breakdown
+#### Metric breakdown
 
 | Metric | Score | Assessment |
 |--------|-------|------------|
-| Originality (×15%) | [X]/10 | [1–2 sentence assessment] |
-| User Intent Satisfaction (×15%) | [X]/10 | [1–2 sentence assessment] |
-| Depth & Comprehensiveness (×15%) | [X]/10 | [1–2 sentence assessment] |
-| Keyword Naturalness (×10%) | [X]/10 | [1–2 sentence assessment] |
-| Scraping / Duplication Risk (×10%) | [X]/10 | [1–2 sentence assessment] |
-| E-E-A-T Signals (×10%) | [X]/10 | [1–2 sentence assessment] |
-| Added Value Beyond Basics (×10%) | [X]/10 | [1–2 sentence assessment] |
-| Content Structure & Readability (×5%) | [X]/10 | [1–2 sentence assessment] |
-| Real Human Usefulness (×5%) | [X]/10 | [1–2 sentence assessment] |
-| Auto-Generation / AI Slop Risk (×5%) | [X]/10 | [1–2 sentence assessment] |
+| Purpose & intent fit (15%) | [X]/10 | [1–2 sentences] |
+| Originality (15%) | [X]/10 | … |
+| Effort & depth (15%) | [X]/10 | … |
+| Accuracy & trust (15%) | [X]/10 | … |
+| Expertise & experience (10%) | [X]/10 | … |
+| Spam-policy risk (10%) | [X]/10 | … |
+| Authorship & transparency (5%) | [X]/10 | … |
+| Search-engine-first signals (5%) | [X]/10 | … |
+| Structure & readability (5%) | [X]/10 | … |
+| Reader value (5%) | [X]/10 | … |
 
----
+#### 🔴 Critical issues
+[The 1–3 most damaging problems, naming any spam policy involved. Above 80: "None identified."]
 
-#### 🔴 Critical Issues
-[List only the 1–3 most damaging problems. If score is above 80, write "None identified."]
+#### 🟡 Improvements
+[3–5 specific, actionable changes. Not "add depth" but *what* depth: which question is unanswered, which claim needs a source, which first-hand detail is missing.]
 
-#### 🟡 Improvements to Consider
-[List 3–5 specific, actionable changes that would meaningfully lift the score. Be concrete — don't say "add more depth", say *what kind* of depth is missing.]
+#### 🟢 What's working
+[2–4 strengths to keep.]
 
-#### 🟢 What's Working
-[Acknowledge genuine strengths so the user knows what to preserve. 2–4 bullets.]
+#### Bottom line
+[2–3 plain sentences: would you publish it, and what single change would move it most?]
 
----
+## Rewrite
 
-#### Bottom Line
-[2–3 sentences. Plain language verdict. Would you publish this? What's the one thing that would most move the needle?]
+**Below 80, write the full rewrite straight after the report without asking.** The report says what's wrong; the rewrite shows what good looks like. At 80 or above, give targeted edits instead and offer a full rewrite.
 
----
+Head it `## ✍️ Rewritten version`, then give the complete, publishable text: not a summary, not a list of suggestions.
 
----
+1. **Use your report as the brief.** Work through the critical issues and improvements directly.
+2. **Keep what works.** Don't flatten a strong voice or a good angle.
+3. **Add substance, not padding**: concrete examples, steps, data, perspective. Let the topic set the length.
+4. **Never invent experience, credentials, data, quotes or sources.** Where the piece needs something only the author can supply (a first-hand result, a photo, a test, a credential), leave a clear placeholder such as `[ADD: your measured result from testing X]`. Fabricated expertise is exactly the deception Google's guidance calls out.
+5. **Scale to the score.** 60–79: an editorial pass that strengthens weak sections. 40–59: restructure with new substance and fix keyword use throughout. Below 40: rebuild from the topic, treating the original as a rough brief.
 
-## Rewrite — Always Included
+End with:
 
-**After delivering the report, immediately produce a full rewrite.** Do not ask permission. Do not offer it as an option. Just do it.
-
-The rewrite is a core part of this skill's output, not an optional add-on. The scoring report tells the user *what's wrong*; the rewrite shows them *what it should look like*. Both together are what makes this useful.
-
-Separate the rewrite from the report clearly using this header:
-
-```
----
-
-## ✍️ Rewritten Version
-```
-
-Then deliver the complete rewritten content — not a summary, not bullet points of suggestions, but the actual finished text the user could copy and publish.
-
-### How to rewrite well
-
-**Your goal is to fix the specific issues that dragged the score down** — not to produce something generic. The rewrite should feel like the same topic and intent, written by someone who actually understands it.
-
-1. **Use your own report as the brief.** The Critical Issues and Improvements to Consider sections you just wrote are your instructions. Work through them directly. Keyword stuffing? Write without it. Thin depth? Add the substance that's missing. No E-E-A-T? Demonstrate expertise through specificity.
-
-2. **Preserve what was working.** The "What's Working" section tells you what to keep. Don't flatten a strong voice or ditch a good angle just because other things needed fixing.
-
-3. **Add genuine substance, not padding.** If the original was 300 words and the topic warrants 1,000, fill that gap with real content — concrete examples, step-by-step guidance, specific data, or original perspective. Never with filler.
-
-4. **Write for a human, not a rubric.** The best rewrite is one an actual expert would find useful. If a sentence exists only to satisfy a scoring criterion rather than help a reader, cut it.
-
-5. **Scale depth to the score.** 
-   - Score 60–79 (Marginal): A solid editorial polish — strengthen weak sections, add one or two missing elements, sharpen the voice.
-   - Score 40–59 (Needs Rewrite): Significant restructuring — new substance, better examples, keyword naturalness fixed throughout.
-   - Score 0–39 (Critical): Full rebuild from scratch. Keep the topic and any salvageable ideas, but treat the original as a rough brief rather than a draft to edit.
-
-### After the rewrite
-
-Close with this line so the user knows they can verify the improvement:
-
-> *Want me to re-score this rewritten version so you can see the before/after?*
-
----
-
-## Analytical approach
-
-When evaluating, think like a thoughtful Google engineer who has read thousands of pages on this topic — not a checklist robot. The worst thin content often *looks* complete: it has headings, it's long, it mentions the right words. But it has nothing to say. Ask yourself:
-
-- If I removed the keywords, would this still be useful?
-- Could this exact article have been written about a different topic with minimal changes?
-- Is there a single sentence here that would surprise an expert in this field?
-- Would a subject matter expert cringe reading this?
-
-Those questions cut through surface signals to the actual quality of the thinking underneath.
-
-For **keyword stuffing**, look for:
-- The same phrase repeated multiple times in close proximity
-- Awkward sentence constructions that exist only to include a phrase
-- Synonym clusters packed into single paragraphs
-- Headers that repeat the same keyword the body just used
-
-For **scraping signals**, look for:
-- Unexplained shifts in writing style or voice
-- Generic product descriptions that feel copy-pasted
-- Information that seems slightly outdated or out of context
-- Boilerplate phrases ("In conclusion, it is clear that...")
-
-For **auto-generation signals**, look for:
-- No opinions, no personality, no point of view
-- Transitions like "It is important to note that..." / "Furthermore..."
-- Every section approximately the same length
-- Content that hedges everything and commits to nothing
+> *Fact-check the rewrite before publishing (Google asks for human review of AI-assisted content), fill in the [ADD: …] placeholders, and I can re-score it to show the before and after.*
